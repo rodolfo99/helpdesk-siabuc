@@ -166,7 +166,7 @@ Nunca apunte el perfil `postgres-it` a una base de datos operativa. Utilice una 
 
    Si la base ya existe de una ejecución anterior de esta misma suite, use otro nombre de prueba o ejecute únicamente el paso Maven conservando `DB_NAME=siabuc_helpdesk_test` y su administrador `testadmin`. No reutilice una base inicializada previamente por la aplicación normal.
 
-3. Revise `backend/target/failsafe-reports/`. Los resultados efectivamente obtenidos al preparar esta entrega están en [VALIDACION.md](VALIDACION.md).
+3. Revise `backend/target/failsafe-reports/`. Consulta los resultados de la solicitud de cambios actual. [VALIDACION.md](VALIDACION.md) conserva evidencia histórica de entregas anteriores.
 
 ## Persistencia y mantenimiento de credenciales
 

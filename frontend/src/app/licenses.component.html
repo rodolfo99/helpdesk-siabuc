@@ -22,7 +22,7 @@
     <tr><td>Escritorio remoto</td><td>{{time(item.initialRemoteMinutes)}}</td><td>{{time(item.remoteAllocatedMinutes)}}</td><td>{{time(item.remoteUsedMinutes)}}</td><td>{{time(item.remoteRemainingMinutes)}}</td></tr>
   </tbody></table></div>
   @if(adding && isAdmin()){
-    <form (ngSubmit)="topup()" #hoursForm="ngForm"><h3>Asignación adicional de horas</h3><p>Para una compra utiliza el pago de una póliza vinculada a esta licencia. Esta asignación manual no registra dinero.</p>
+    <form (ngSubmit)="topup()" #hoursForm="ngForm"><h3>Asignación adicional de horas</h3><p>Indica los minutos autorizados por canal y el motivo de la asignación.</p>
       <fieldset [disabled]="busy()"><div class="budget-form">
         <fieldset><legend>Correo</legend><div class="time-inputs"><label>Horas de correo adicionales<input type="number" name="topupEmailHours" [(ngModel)]="emailHours" min="0" step="1" required></label><label>Minutos de correo adicionales<input type="number" name="topupEmailMinutes" [(ngModel)]="emailMinutes" min="0" max="59" step="1" required></label></div></fieldset>
         <fieldset><legend>Escritorio remoto</legend><div class="time-inputs"><label>Horas de remoto adicionales<input type="number" name="topupRemoteHours" [(ngModel)]="remoteHours" min="0" step="1" required></label><label>Minutos de remoto adicionales<input type="number" name="topupRemoteMinutes" [(ngModel)]="remoteMinutes" min="0" max="59" step="1" required></label></div></fieldset>

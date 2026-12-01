@@ -37,7 +37,7 @@ La licencia de una póliza se fija al crearla y no se cambia después. Una renov
 
 En **Nuevo caso**, selecciona **Licencia para esta solicitud**. La cuenta cliente sólo puede utilizar licencias de su propia institución. El caso conserva la licencia elegida; los consumos de correo y remoto, capturados manualmente, se descuentan de esa licencia y del total institucional.
 
-Crear un caso no consume minutos. Requiere saldo positivo del canal elegido. No se toma tiempo de otra licencia ni del otro canal. Anular una atención devuelve los minutos a la misma bolsa una sola vez. Para anular un pago debe quedar todo el tiempo correspondiente en la licencia que recibió la acreditación; las horas de otra licencia no sirven para respaldar la anulación.
+Crear un caso no consume minutos. Requiere saldo positivo del canal elegido. No se toma tiempo de otra licencia ni del otro canal. Anular una atención devuelve los minutos a la misma bolsa una sola vez.
 
 ## Compatibilidad con los saldos anteriores
 
@@ -47,7 +47,7 @@ El total institucional incluye el saldo sin licencia y todas sus licencias. Un c
 
 No registres como nueva dotación horas que ya están incluidas en el saldo anterior. Esta ampliación no incluye una herramienta de traslado de saldos históricos a licencias. Conserva el uso del saldo anterior y registra solamente dotaciones nuevas hasta definir un traslado explícito y auditable.
 
-Antes de aplicar V27, respalda y ensaya en una copia aislada. No vuelvas a ejecutar el backend anterior sobre una base con V27: ese backend no respeta la reserva por licencia. Un retroceso requiere restaurar una copia compatible en una base nueva.
+Para esta adaptación sigue [Alcance y actualización](ALCANCE-ACTUAL.md). No ejecutes un backend anterior sobre la base ya migrada.
 
 ## Permisos y trazabilidad
 
