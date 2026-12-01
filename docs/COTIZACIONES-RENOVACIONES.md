@@ -4,7 +4,7 @@ Guía vigente de SIABUC Helpdesk 1.8.5. Consulte el [manual detallado](MANUAL-EX
 
 Los módulos **Cotizaciones** y **Renovaciones** están disponibles para Administración (`ADMIN`) y Cobranza (`BILLING`). Permiten documentar una oferta, registrar la respuesta del cliente y convertir lo aceptado en una póliza. El rol Técnico (`TECH`) y los usuarios de instituciones (`USER`) no pueden acceder a estos módulos, aunque el cliente tenga habilitado el portal financiero.
 
-**Crear una cotización, aceptarla, convertirla o renovar una póliza no acredita soporte ni registra dinero recibido.** La acreditación de minutos ocurre al registrar y validar el pago mediante los flujos de Cobranza. Los saldos institucionales existentes permanecen intactos durante una renovación.
+**Crear una cotización, aceptarla, convertirla o renovar una póliza no acredita soporte ni registra dinero recibido.** ADMIN asigna minutos desde **Licencias → Agregar horas**. Los saldos institucionales existentes permanecen intactos durante una renovación.
 
 ## Crear y emitir una cotización
 
@@ -44,13 +44,13 @@ Las fechas se comparan con el calendario de `America/Mexico_City`. Los estados d
 
 El vencimiento de una oferta se muestra como una advertencia, sin inventar un estado adicional ni borrar su historial. Una cotización rechazada no puede convertirse. No hay borrado físico de cotizaciones, decisiones ni historial.
 
-## Convertir a póliza y registrar el pago
+## Convertir a póliza y asignar horas
 
 En una cotización aceptada, pulsa **Convertir a póliza** e indica un folio único para la nueva póliza. El servidor copia la institución, descripción, cobertura, importe y minutos aceptados. La póliza se crea activa y sin pagos; sus bolsas de soporte aún no se acreditan.
 
-Continúa en **Pagos** para registrar el cobro y los minutos que libera, o procesa la solicitud de pago correspondiente. Se mantienen las reglas documentadas en [Pólizas y cobranza](POLIZAS-COBRANZA.md): parcialidades explícitas, límites monetarios y de tiempo, movimientos atómicos y anulaciones autorizadas. Una cotización no sustituye un comprobante de pago ni un recibo.
+ADMIN puede asignar horas manualmente desde **Licencias**. Consulta [Pólizas](POLIZAS.md). Este flujo no registra pagos ni genera recibos.
 
-La conversión es idempotente: repetir la petición con el mismo folio de conversión devuelve la misma póliza, sin crear otra póliza, otro vínculo o más historial. Si después se modifica el folio de la póliza antes de sus pagos, el reintento debe seguir usando el **folio original de conversión**; este queda conservado internamente. La vista muestra el folio actual y el historial conserva el original. Una petición repetida con un folio diferente se rechaza.
+La conversión es idempotente: repetir la petición con el mismo folio de conversión devuelve la misma póliza, sin crear otra póliza, otro vínculo o más historial. Si después se modifica el folio de la póliza antes de tener antecedentes históricos, el reintento debe seguir usando el **folio original de conversión**; este queda conservado internamente. La vista muestra el folio actual y el historial conserva el original. Una petición repetida con un folio diferente se rechaza.
 
 ## Renovar y conservar la cadena de pólizas
 
@@ -66,7 +66,7 @@ El vínculo histórico no se elimina si se cancela la nueva póliza. La póliza 
 
 Así queda una cadena completa, por ejemplo A → B cancelada → C. **B no se reactiva**, A no adquiere una segunda sucesora y no se altera ningún saldo por crear estos vínculos. El historial de renovaciones muestra el estado de la nueva póliza para reconocer cancelaciones.
 
-La vigencia continúa siendo informativa: no vence, elimina ni traslada automáticamente los minutos de las bolsas institucionales. Las reglas de cancelación de pólizas y anulación de pagos siguen vigentes.
+La vigencia continúa siendo informativa: no vence, elimina ni traslada automáticamente los minutos de las bolsas institucionales. Las pólizas con antecedentes financieros históricos permanecen de solo lectura.
 
 ## Avisos de vencimiento
 

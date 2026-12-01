@@ -268,7 +268,7 @@ export class NotificationsComponent extends PageState implements OnInit, OnDestr
     if (item.paymentId !== null) return `Pago #${item.paymentId}`;
     return 'Sin caso ni pago asociado';
   }
-  canRetry(item: Notification) { return item.status === 'FAILED' || item.status === 'SKIPPED'; }
+  canRetry(item: Notification) { return item.paymentId === null && !['CREATE_PAYMENT','VOID_PAYMENT'].includes(item.eventType) && (item.status === 'FAILED' || item.status === 'SKIPPED'); }
   setPaused(paused: boolean) {
     void this.perform(async () => {
       this.requireAdmin();

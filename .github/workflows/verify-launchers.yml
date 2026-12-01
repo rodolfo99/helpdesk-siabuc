@@ -35,7 +35,7 @@ jobs:
               names = set(archive.namelist())
               shell = {Path(name).stem for name in names if name.endswith('.sh')}
               batch = {Path(name).stem for name in names if name.endswith('.bat')}
-              assert shell == batch and len(shell) == 8
+              assert shell == batch and len(shell) == 6
               for name in names:
                   if name.endswith('.sh'):
                       assert archive.getinfo(name).external_attr >> 16 & stat.S_IXUSR
@@ -72,7 +72,7 @@ jobs:
           Copy-Item scripts $testRoot -Recurse
           Copy-Item configurar-gmail.py $testRoot
           Set-Location $env:RUNNER_TEMP
-          foreach ($script in @('configurar.bat', 'configurar-gmail.bat', 'compilar.bat', 'iniciar.bat', 'iniciar-dev.bat', 'detener.bat', 'respaldar.bat', 'restaurar.bat')) {
+          foreach ($script in @('configurar.bat', 'configurar-gmail.bat', 'compilar.bat', 'iniciar.bat', 'iniciar-dev.bat', 'detener.bat')) {
             & (Join-Path $testRoot $script) --help
             if ($LASTEXITCODE -ne 0) { throw "Fallo en $script" }
           }
@@ -89,9 +89,9 @@ jobs:
           sys.exit(23)
           '@
           Set-Content -Path (Join-Path $testRoot 'scripts/manage.py') -Value $probe -Encoding utf8
-          $backup = 'C:\Copias SIABUC\lunes.dump'
-          & (Join-Path $testRoot 'respaldar.bat') --nombre-respaldo $backup
+          $probeArgument = 'C:\Ruta con espacios\argumento.txt'
+          & (Join-Path $testRoot 'configurar.bat') --probe-argument $probeArgument
           if ($LASTEXITCODE -ne 23) { throw 'No se conservo el codigo de salida' }
           $arguments = @(Get-Content $env:SIABUC_ARGUMENT_TRACE -Raw | ConvertFrom-Json)
-          if ($arguments.Count -ne 3 -or $arguments[0] -cne 'backup' -or $arguments[1] -cne '--nombre-respaldo' -or $arguments[2] -cne $backup) { throw 'No se conservaron los argumentos con espacios' }
+          if ($arguments.Count -ne 3 -or $arguments[0] -cne 'config' -or $arguments[1] -cne '--probe-argument' -or $arguments[2] -cne $probeArgument) { throw 'No se conservaron los argumentos con espacios' }
           exit 0

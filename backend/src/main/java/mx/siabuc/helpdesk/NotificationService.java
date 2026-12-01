@@ -37,9 +37,6 @@ public class NotificationService {
     private record Recipient(String type, Long id, String address, String absentReason) {}
     private record CaseInfo(long id, long institutionId, String institutionName, String institutionEmail,
         Long assignedId, String assignedEmail, String assignedName, String title, String description, String status, String channel) {}
-    private record PaymentInfo(long id, long institutionId, String institutionName, String institutionEmail,
-        long authorId, String authorEmail, String reference, String amount, String currency, String paidOn,
-        String method, long emailMinutes, long remoteMinutes, boolean voided, String policyFolio) {}
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void caseEvent(long caseId, String eventType, String description, boolean internal, String actor) {
@@ -82,37 +79,6 @@ public class NotificationService {
             subject, body, internal, recipients);
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
-    public void paymentEvent(long paymentId, String eventType, String description, String actor) {
-        PaymentInfo p = db.queryForObject("""
-            SELECT p.*,i.name AS institution_name,i.email AS institution_email,u.email AS author_email,s.folio AS policy_folio
-            FROM payments p JOIN institutions i ON i.id=p.institution_id
-            LEFT JOIN app_users u ON u.id=p.created_by AND u.active AND u.role IN ('ADMIN','BILLING')
-            LEFT JOIN support_policies s ON s.id=p.policy_id
-            WHERE p.id=?
-            """, (r, n) -> new PaymentInfo(r.getLong("id"), r.getLong("institution_id"), r.getString("institution_name"),
-                r.getString("institution_email"), r.getLong("created_by"), r.getString("author_email"),
-                r.getString("reference"), r.getBigDecimal("amount").toPlainString(), r.getString("currency"),
-                r.getString("paid_on"), r.getString("method"), r.getLong("email_minutes"),
-                r.getLong("remote_minutes"), r.getBoolean("voided"), r.getString("policy_folio")), paymentId);
-        if (p == null) throw ApiException.missing();
-        UUID eventKey = UUID.randomUUID();
-        String subject = MailConfig.subject("[SIABUC] Pago #" + p.id() + " · " + eventLabel(eventType));
-        String body = "SIABUC — Notificación de pago\n\nPago: #" + p.id() + "\nInstitución: " + p.institutionName()
-            + "\nReferencia: " + p.reference() + "\nMonto: " + p.amount() + " " + p.currency()
-            + "\nFecha de pago: " + p.paidOn() + "\nMétodo: " + PolicyService.methodLabel(Models.PaymentMethod.valueOf(p.method()))
-            + (p.policyFolio() == null ? "" : "\nPóliza: " + p.policyFolio())
-            + "\nMinutos de correo: " + p.emailMinutes() + "\nMinutos de escritorio remoto: " + p.remoteMinutes()
-            + "\nEstado: " + (p.voided() ? "Anulado" : "Registrado") + "\nRegistrado por: " + actor
-            + "\n\n" + description + "\n\nEste aviso informa el registro administrativo; no es una factura fiscal.\n";
-        Set<String> recipients = new HashSet<>();
-        enqueue(eventKey, null, paymentId, eventType,
-            new Recipient("INSTITUTION", p.institutionId(), p.institutionEmail(), "La institución no tiene un correo válido."),
-            subject, body, false, recipients);
-        enqueue(eventKey, null, paymentId, eventType,
-            new Recipient("USER", p.authorId(), p.authorEmail(), "El autor del pago no está activo o no tiene un correo válido."),
-            subject, body, false, recipients);
-    }
 
     private long enqueue(UUID key, Long caseId, Long paymentId, String eventType, Recipient recipient,
             String subject, String body, boolean internal, Set<String> seen) {
@@ -203,7 +169,7 @@ public class NotificationService {
     public Notification retry(long id, String actor) {
         if (deliveryPausedForUpdate())
             throw ApiException.conflict("El envío de correos está desactivado. No pueden reintentarse avisos durante la pausa.");
-        List<RetryInfo> rows = db.query("SELECT * FROM notification_outbox WHERE id=? FOR UPDATE", (r, n) -> new RetryInfo(
+        List<RetryInfo> rows = db.query("SELECT * FROM notification_outbox WHERE id=? AND payment_id IS NULL AND event_type NOT IN ('CREATE_PAYMENT','VOID_PAYMENT') FOR UPDATE", (r, n) -> new RetryInfo(
             r.getObject("event_key", UUID.class), r.getString("recipient_type"), r.getObject("recipient_entity_id", Long.class),
             r.getString("recipient"), r.getString("status"), r.getBoolean("internal"), r.getObject("case_id", Long.class)), id);
         if (rows.isEmpty()) throw ApiException.missing();

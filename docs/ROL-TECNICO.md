@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Rol de técnico de soporte — versión 1.8.5
 
 El rol `TECH` separa la atención operativa de la administración del sistema y la cobranza. Una cuenta técnica pertenece al equipo de soporte; no tiene institución cliente asignada. Administración crea y desactiva estas cuentas en **Usuarios**. Las cuentas existentes conservan su rol: para dar otro ámbito a una persona se crea una cuenta distinta.

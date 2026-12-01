@@ -44,10 +44,6 @@ jobs:
           python3 -m unittest discover -s tests/ops
           python3 -m unittest discover -s tests/smtp
           python3 -m py_compile scripts/manage.py
-      - name: Backup startup permissions (real Docker, isolated project)
-        run: |
-          sudo python3 -m unittest tests.ops.test_backup_permissions -v
-          sudo python3 tests/ops/backup_permissions_smoke.py
       - name: Docker Compose with direct Gmail
         run: |
           export SMTP_HOST=smtp.gmail.com

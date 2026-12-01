@@ -1,4 +1,4 @@
-<div class="page-heading"><div><div class="eyebrow">COBRANZA</div><h1>Cotizaciones</h1><p>Prepara ofertas, registra la respuesta del cliente y genera su póliza.</p></div><button class="btn primary" (click)="create()" [disabled]="busy()">Nueva cotización</button></div>
+<div class="page-heading"><div><div class="eyebrow">COMERCIALIZACIÓN</div><h1>Cotizaciones</h1><p>Prepara ofertas, registra la respuesta del cliente y genera su póliza.</p></div><button class="btn primary" (click)="create()" [disabled]="busy()">Nueva cotización</button></div>
 @if(error()){<div class="notice error" role="alert">{{error()}}</div>}@if(success()){<div class="notice success" role="status">{{success()}}</div>}
 @if(creating()||editing()){
 <section class="panel form-panel"><div class="panel-heading"><h2>{{editing()?'Editar borrador':'Nueva cotización'}}</h2><button type="button" class="text-button" (click)="back()" [disabled]="busy()">Volver al listado</button></div>

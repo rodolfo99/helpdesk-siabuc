@@ -1,8 +1,6 @@
 package mx.siabuc.helpdesk;
 
 import java.time.Instant;
-import java.time.LocalDate;
-import java.math.BigDecimal;
 import java.util.List;
 
 public final class Models {
@@ -10,7 +8,6 @@ public final class Models {
     public enum Role { ADMIN, USER, BILLING, TECH }
     public static boolean isSupportStaff(Role role) { return role == Role.ADMIN || role == Role.TECH; }
     public record SupportStaff(long id, String displayName, Role role) {}
-    public enum PaymentMethod { TRANSFER, DEPOSIT, CASH, CREDIT_CARD, DEBIT_CARD, CHECK, OTHER, CARD }
     public enum Channel { EMAIL, REMOTE }
     public enum CaseStatus {
         // Keep OPEN on the wire and in existing data; its visible name is now Recibido.
@@ -20,7 +17,6 @@ public final class Models {
         CaseStatus(String label) { this.label = label; }
         public String label() { return label; }
         public boolean active() { return this != RESOLVED && this != CLOSED; }
-        public boolean canRunTimer() { return this == OPEN || this == IN_PROGRESS; }
         public boolean canChangeTo(CaseStatus next) {
             if (next == this) return true;
             if (active()) return next != OPEN;
@@ -50,10 +46,4 @@ public final class Models {
     public record StatusInput(CaseStatus status, String reason) {}
     public record VoidInput(String reason) {}
     public record PasswordInput(String currentPassword, String newPassword) {}
-    public record PaymentInput(String requestId, Long institutionId, String reference, BigDecimal amount, String currency,
-        LocalDate paidOn, PaymentMethod method, Long emailMinutes, Long remoteMinutes, String notes, Long policyId) {}
-    public record Payment(long id, String requestId, long institutionId, String institutionName, String reference,
-        BigDecimal amount, String currency, LocalDate paidOn, PaymentMethod method, long emailMinutes, long remoteMinutes,
-        String notes, String createdBy, Instant createdAt, boolean voided, String voidReason, String voidedBy, Instant voidedAt,
-        Long policyId, String policyFolio) {}
 }

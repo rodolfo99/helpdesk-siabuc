@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Encuestas de satisfacción — 1.8.5
 
 Disponibles desde 1.6.0. En el flujo actual de cinco estados, **sólo Cerrado (`CLOSED`) habilita la encuesta; Resuelto (`RESOLVED`) todavía no la habilita**. Al consultar un caso Cerrado, un usuario cliente de su institución puede evaluar la atención con una puntuación de **1 a 5** y un comentario opcional de hasta **2,000 caracteres**. La encuesta es voluntaria y no consume ni acredita minutos.

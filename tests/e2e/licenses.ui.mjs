@@ -64,18 +64,17 @@ async function setup(role='ADMIN',viewport={width:1366,height:1000}){
     if(path==='/api/client-portal/guide')return reply({completed:true,completedAt:now});
     if(path==='/api/client-portal/tickets/unread')return reply([]);
     if(path==='/api/license-support-defaults')return reply(defaults);
+    if(path==='/api/policies')return reply([]);
     if(path==='/api/licenses')return reply(licenses);
     if(path==='/api/licenses/1/history')return reply(history);
     if(path==='/api/institutions')return reply([institution]);
     if(path==='/api/cases')return reply(cases);
     if(path==='/api/cases/1')return reply(cases[0]);
-    if(path==='/api/cases/1/timer')return reply(null);
     if(path==='/api/users')return reply([{id:1,displayName:'Soporte',role:'ADMIN',active:true}]);
     if(path==='/api/support-settings')return reply({timezone:'America/Mexico_City',workDays:[1,2,3,4,5],startTime:'09:00',endTime:'17:00',holidays:[],goals:Object.fromEntries(['LOW','NORMAL','HIGH','URGENT'].map(p=>[p,{firstResponseMinutes:60,resolutionMinutes:120}]))});
     if(path==='/api/sla-alerts/settings')return reply({enabled:false,leadMinutes:30});
     if(path==='/api/inbox')return reply({items:[],unreadCount:0,pendingReplies:[]});
-    if(path==='/api/backups/status')return reply({settings:{enabled:false},worker:{online:false},runs:[],lastFailure:null});
-    if(['/api/client-finance-access','/api/balance-alert-settings','/api/case-profiles','/api/saved-views','/api/reply-templates'].includes(path)||/\/(incidents|knowledge-links|attachments)$/.test(path))return reply([]);
+    if(['/api/balance-alert-settings','/api/case-profiles','/api/saved-views','/api/reply-templates'].includes(path)||/\/(incidents|knowledge-links|attachments)$/.test(path))return reply([]);
     errors.push('Unexpected GET '+path);return reply({},404);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}`);
@@ -149,6 +148,21 @@ try{
     await page.getByRole('button',{name:'Ver licencia LIC-PRUEBA-1'}).click();
     await expect(page.getByRole('button',{name:'Agregar horas',exact:true})).toHaveCount(0);
     await context.close();
+  });
+  await check('Retired modules are absent for all four roles and issue no API requests',async()=>{
+    for(const role of ['ADMIN','TECH','BILLING','USER']){
+      const {context,page}=await setup(role);
+      const nav=page.getByRole('navigation');
+      for(const label of ['Pagos','Solicitudes de pago','Parcialidades','Conciliación bancaria','Portal financiero','Estados de cuenta','Reportes','Reportes de cobranza','Satisfacción','Respaldos'])
+        await expect(nav.getByRole('button',{name:label,exact:true})).toHaveCount(0);
+      if(role==='BILLING')await expect(page.getByRole('heading',{name:'Pólizas de soporte',exact:true})).toBeVisible();
+      if(role!=='BILLING'){
+        await nav.getByRole('button',{name:'Casos de soporte',exact:true}).click();
+        await page.locator('.case-title-button').first().click();
+        await expect(page.locator('app-case-timer,app-satisfaction-survey')).toHaveCount(0);
+      }
+      await context.close();
+    }
   });
   assert.deepEqual(errors,[]);console.log(`${passed} browser scenarios passed (simulated API).`);
 }finally{await browser.close();await new Promise(done=>server.close(done));}

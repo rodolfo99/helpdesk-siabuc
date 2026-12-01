@@ -13,89 +13,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** HTTP/session/CSRF integration against the real PostgreSQL accounting and notification paths. */
-class TimerAgendaIntegrationIT extends ApiIntegrationSupport {
+class RemoteAgendaIntegrationIT extends ApiIntegrationSupport {
     @Autowired JdbcTemplate db;
-
-    @Test
-    void stopwatchPersistsPauseAndFinishWithoutChargingThenCommitsExactlyOnce() throws Exception {
-        Client worker=staff("ADMIN"); long institution=institution(20,20); long caseId=supportCase(institution,"EMAIL");
-        JsonNode timer=success(worker.post("/cases/"+caseId+"/timer/start",Map.of())); long id=timer.path("id").asLong();
-        assertThat(success(worker.post("/cases/"+caseId+"/timer/start",Map.of())).path("id").asLong()).isEqualTo(id);
-        db.update("UPDATE work_timers SET segment_started_at=NOW()-INTERVAL '61 seconds' WHERE id=?",id);
-        JsonNode paused=success(worker.post("/timers/"+id+"/pause",Map.of()));
-        assertThat(paused.path("status").asText()).isEqualTo("PAUSED");
-        assertThat(paused.path("elapsedSeconds").asLong()).isGreaterThanOrEqualTo(61);
-        assertThat(success(worker.get("/cases/"+caseId+"/timer"))).isEqualTo(paused);
-        assertBalance(institution,0,20,0,20);
-        assertThat(success(worker.post("/timers/"+id+"/resume",Map.of())).path("status").asText()).isEqualTo("RUNNING");
-        JsonNode finished=success(worker.post("/timers/"+id+"/finish",Map.of()));
-        assertThat(finished.path("suggestedMinutes").asLong()).isEqualTo(2);
-        assertBalance(institution,0,20,0,20);
-        JsonNode committed=success(worker.post("/timers/"+id+"/commit",commit(2,"EMAIL","Atención medida con cronómetro",false,"")));
-        assertThat(committed.path("status").asText()).isEqualTo("COMMITTED");
-        assertThat(committed.path("entryId").asLong()).isPositive();
-        assertBalance(institution,2,18,0,20);
-        JsonNode retry=success(worker.post("/timers/"+id+"/commit",commit(5,"REMOTE","Reintento HTTP no duplica cargo",false,"Otro valor no se aplica")));
-        assertThat(retry).isEqualTo(committed);
-        assertBalance(institution,2,18,0,20);
-        assertThat(db.queryForObject("SELECT count(*) FROM case_entries WHERE case_id=? AND minutes>0",Long.class,caseId)).isEqualTo(1);
-    }
-
-    @Test
-    void simultaneousCommitRequestsChargeOnlyOneEntry() throws Exception {
-        Client worker=staff("ADMIN");String username=success(worker.get("/auth/me")).path("username").asText();Client duplicate=login(username,PASSWORD);
-        long institution=institution(10,10),caseId=supportCase(institution,"EMAIL");
-        long id=success(worker.post("/cases/"+caseId+"/timer/start",Map.of())).path("id").asLong();
-        db.update("UPDATE work_timers SET segment_started_at=NOW()-INTERVAL '61 seconds' WHERE id=?",id);
-        success(worker.post("/timers/"+id+"/finish",Map.of()));
-        worker.refreshCsrf();duplicate.refreshCsrf();CountDownLatch start=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(2);
-        try {
-            var first=pool.submit(()->{start.await();return worker.raw("POST","/timers/"+id+"/commit",commit(2,"EMAIL","Confirmación simultánea",false,""),true);});
-            var second=pool.submit(()->{start.await();return duplicate.raw("POST","/timers/"+id+"/commit",commit(2,"EMAIL","Confirmación simultánea",false,""),true);});
-            start.countDown();JsonNode a=success(first.get(30,TimeUnit.SECONDS)),b=success(second.get(30,TimeUnit.SECONDS));
-            assertThat(a.path("entryId").asLong()).isEqualTo(b.path("entryId").asLong());
-            assertBalance(institution,2,8,0,10);
-            assertThat(db.queryForObject("SELECT count(*) FROM case_entries WHERE case_id=? AND minutes>0",Long.class,caseId)).isEqualTo(1);
-        } finally { pool.shutdownNow(); }
-    }
-
-    @Test
-    void timerRequiresOwnerAndAdministratorAndPreventsParallelPendingTimers() throws Exception {
-        Client worker=staff("ADMIN"),another=staff("ADMIN"),billing=staff("BILLING");
-        long institution=institution(10,10),caseId=supportCase(institution,"EMAIL"),otherCase=supportCase(institution,"EMAIL"); Client client=institutionUser(institution);
-        assertStatus(client.post("/cases/"+caseId+"/timer/start",Map.of()),403);
-        assertStatus(billing.get("/cases/"+caseId+"/timer"),403);
-        assertStatus(worker.raw("POST","/cases/"+caseId+"/timer/start",Map.of(),false),403);
-        long id=success(worker.post("/cases/"+caseId+"/timer/start",Map.of())).path("id").asLong();
-        assertStatus(worker.post("/cases/"+otherCase+"/timer/start",Map.of()),409);
-        assertStatus(another.post("/timers/"+id+"/pause",Map.of()),404);
-        assertStatus(client.post("/timers/"+id+"/cancel",Map.of()),403);
-        assertStatus(worker.post("/timers/"+id+"/commit",commit(1,"EMAIL","Sin finalizar",false,"")),409);
-        success(worker.post("/timers/"+id+"/cancel",Map.of()));
-        assertThat(success(worker.post("/cases/"+otherCase+"/timer/start",Map.of())).path("id").asLong()).isNotEqualTo(id);
-        assertBalance(institution,0,10,0,10);
-    }
-
-    @Test
-    void failedBalanceOrClosedCaseRetainsFinishedTimeAndAdjustmentRequiresReason() throws Exception {
-        Client worker=staff("ADMIN");long institution=institution(1,1),caseId=supportCase(institution,"EMAIL");
-        long id=success(worker.post("/cases/"+caseId+"/timer/start",Map.of())).path("id").asLong();
-        db.update("UPDATE work_timers SET segment_started_at=NOW()-INTERVAL '121 seconds' WHERE id=?",id);
-        success(worker.post("/timers/"+id+"/finish",Map.of()));
-        assertStatus(worker.post("/timers/"+id+"/commit",commit(3,"EMAIL","Atención sin saldo suficiente",false,"")),409);
-        assertThat(success(worker.get("/cases/"+caseId+"/timer")).path("status").asText()).isEqualTo("FINISHED");
-        assertBalance(institution,0,1,0,1);
-        assertStatus(worker.post("/timers/"+id+"/commit",commit(1,"EMAIL","Ajuste sin motivo",false,"")),400);
-        success(admin.post("/cases/"+caseId+"/status",Map.of("status","CLOSED","reason","Cierre durante revisión de atención")));
-        assertStatus(worker.post("/timers/"+id+"/commit",commit(1,"EMAIL","Atención revisada",false,"Se cobra sólo el minuto útil")),409);
-        assertThat(success(worker.get("/cases/"+caseId+"/timer")).path("status").asText()).isEqualTo("FINISHED");
-        success(admin.post("/cases/"+caseId+"/status",Map.of("status","OPEN","reason","Continuar revisión")));
-        JsonNode committed=success(worker.post("/timers/"+id+"/commit",commit(1,"EMAIL","Atención revisada",true,"Se cobra sólo el minuto útil")));
-        assertThat(committed.path("adjustmentReason").asText()).contains("minuto útil");
-        assertBalance(institution,1,0,0,1);
-        Client customer=institutionUser(institution);
-        assertThat(ids(success(customer.get("/cases/"+caseId)).path("entries"))).doesNotContain(committed.path("entryId").asLong());
-    }
 
     @Test
     void remoteProposalOnlyOwnCustomerCanConfirmAndRescheduleRequiresFreshConfirmation() throws Exception {
@@ -198,9 +117,8 @@ class TimerAgendaIntegrationIT extends ApiIntegrationSupport {
 
     private Client staff(String role) throws Exception {
         String name=unique(role.toLowerCase());Map<String,Object> payload=new LinkedHashMap<>();
-        payload.put("username",name);payload.put("displayName","Personal cronómetro y agenda");payload.put("password",PASSWORD);payload.put("role",role);payload.put("active",true);payload.put("email",name+"@example.test");
+        payload.put("username",name);payload.put("displayName","Personal agenda");payload.put("password",PASSWORD);payload.put("role",role);payload.put("active",true);payload.put("email",name+"@example.test");
         success(admin.post("/users",payload));return login(name,PASSWORD);
     }
     private Map<String,Object> proposal(Instant start) { return Map.of("startsAt",start.toString(),"endsAt",start.plusSeconds(1800).toString(),"note","Revisión de configuración SIABUC; tener disponible la captura del error."); }
-    private Map<String,Object> commit(long minutes,String channel,String description,boolean internal,String reason) { return Map.of("minutes",minutes,"channel",channel,"description",description,"internal",internal,"adjustmentReason",reason); }
 }

@@ -29,21 +29,6 @@ class WindowsOperationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'contenedores Linux'):
                 manage.docker_ready({})
 
-    def test_binary_backup_round_trip_with_space_in_path(self):
-        payload = b'PGDMP\x00\x1a\xff\r\n\x00\n'
-        with tempfile.TemporaryDirectory(prefix='siabuc windows ') as directory:
-            target = Path(directory) / 'copia con espacios.dump'
-            def dump(values, *args, **kwargs):
-                kwargs['stdout'].write(payload)
-            with mock.patch.object(manage, 'docker_ready'), mock.patch.object(manage, 'compose', side_effect=dump):
-                manage.backup({'DB_USER': 'siabuc', 'DB_NAME': 'helpdesk'}, str(target))
-            self.assertEqual(target.read_bytes(), payload)
-            self.assertTrue(target.with_suffix('.dump.sha256').exists())
-            def restore(values, *args, **kwargs):
-                if 'stdin' in kwargs:
-                    self.assertEqual(kwargs['stdin'].read(), payload)
-            with mock.patch.object(manage, 'RUNTIME', Path(directory)), mock.patch.object(manage, 'IS_WINDOWS', True), mock.patch.object(manage, 'docker_ready'), mock.patch.object(manage, 'compose', side_effect=restore):
-                manage.restore({'DB_USER': 'siabuc', 'DB_NAME': 'helpdesk'}, str(target), True)
 
     def test_compose_preserves_paths_as_arguments(self):
         with mock.patch.object(manage, 'ROOT', Path('/project with spaces')), mock.patch.object(manage, 'ENV_FILE', Path('/project with spaces/.env')), mock.patch.object(manage, 'require'), mock.patch.object(manage, 'run') as run:

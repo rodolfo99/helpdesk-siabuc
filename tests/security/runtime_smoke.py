@@ -40,7 +40,7 @@ def main() -> None:
     network = prefix + "-net"
     volumes = [prefix + "-data", prefix + "-queue"]
     containers: list[str] = []
-    images = {name: prefix + ":" + name for name in ("db", "backup", "backend", "smtp", "legacy")}
+    images = {name: prefix + ":" + name for name in ("db", "backend", "smtp", "legacy")}
     password = "DisposableImage185Password"
 
     def start(name: str, image: str, *options: str) -> str:
@@ -62,7 +62,7 @@ def main() -> None:
         return [json.loads(line) for line in run("docker", "exec", container, "postqueue", "-j").splitlines() if line]
 
     try:
-        for name in ("db", "backup", "backend", "smtp"):
+        for name in ("db", "backend", "smtp"):
             print("Building " + name, flush=True)
             run("docker", "build", "--pull", "-t", images[name], name)
         run("docker", "build", "--pull", "-t", images["legacy"], str(args.legacy_smtp))
@@ -86,14 +86,14 @@ def main() -> None:
         assert sql(db, "SHOW server_version").startswith("17.")
         assert run("docker", "exec", db, "gosu", "postgres", "id", "-u") == "70"
 
-        # Exercise the actual backup runtime's pg_dump/pg_restore over the network.
+        # Exercise the PostgreSQL runtime's pg_dump/pg_restore over the network.
         sql(db, "CREATE DATABASE restored")
         run("docker", "run", "--rm", "--network", network, "--entrypoint", "sh",
-            "-e", "PGPASSWORD=" + password, images["backup"], "-ec",
+            "-e", "PGPASSWORD=" + password, images["db"], "-ec",
             "pg_dump -h db -U siabuc -d upgrade -Fc -f /tmp/fixture.dump; "
             "pg_restore -h db -U siabuc -d restored --exit-on-error /tmp/fixture.dump")
         assert sql(db, "SELECT label FROM upgrade_fixture WHERE id=185", "restored") == "conservado-áéí"
-        print("PASS: PostgreSQL 17 volume upgrade and backup/restore", flush=True)
+        print("PASS: PostgreSQL 17 volume upgrade and PostgreSQL dump/restore", flush=True)
 
         # Compare every applied migration with the SQL files in this source revision.
         migration_dir = Path(__file__).resolve().parents[2] / "backend/src/main/resources/db/migration"

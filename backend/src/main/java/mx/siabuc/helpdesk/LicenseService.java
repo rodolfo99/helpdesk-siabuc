@@ -141,17 +141,6 @@ public class LicenseService {
         movement(licenseId, delta > 0 ? "USAGE" : "VOID_USAGE", channel == Channel.EMAIL ? -delta : 0,
             channel == Channel.REMOTE ? -delta : 0, reason, null, null, entryId, actor);
     }
-    public Long policyLicense(Long policyId) {
-        return policyId == null ? null : db.queryForObject("SELECT license_id FROM support_policies WHERE id=?", Long.class, policyId);
-    }
-    public void payment(Payment payment, User actor, boolean voided, String reason) {
-        Long licenseId = policyLicense(payment.policyId());
-        if (licenseId == null) return;
-        long sign = voided ? -1 : 1;
-        changeAllocated(licenseId, sign * payment.emailMinutes(), sign * payment.remoteMinutes());
-        movement(licenseId, voided ? "VOID_PAYMENT" : "PAYMENT", sign * payment.emailMinutes(), sign * payment.remoteMinutes(),
-            reason, null, payment.id(), null, actor);
-    }
     private void changeAllocated(long id, long email, long remote) {
         db.update("UPDATE support_licenses SET email_allocated_minutes=email_allocated_minutes+?,remote_allocated_minutes=remote_allocated_minutes+? WHERE id=?", email, remote, id);
     }

@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [frontend, backend, backup, smtp, db]
+        service: [frontend, backend, smtp, db]
     env:
       SERVICE: ${{ matrix.service }}
       IMAGE: siabuc-security-${{ matrix.service }}:${{ github.sha }}

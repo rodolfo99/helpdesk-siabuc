@@ -21,7 +21,7 @@ Guardar cambia exclusivamente la dotación de las licencias que se creen despué
 3. Selecciona la institución y captura un número único de licencia.
 4. Revisa las horas incluidas que muestra el formulario y pulsa **Guardar licencia y acreditar horas**.
 
-La institución admite varias licencias. Cada licencia mantiene dos bolsas independientes, su dotación inicial y el historial de asignaciones, pagos y consumos. El alta acredita las horas exactamente una vez y aumenta también el total institucional. Una clave duplicada se rechaza sin recargar saldo. Si cambiaron los valores predeterminados mientras estaba abierto el formulario, vuelve a abrir **Nueva licencia** para revisar la nueva dotación.
+La institución admite varias licencias. Cada licencia mantiene dos bolsas independientes, su dotación inicial y el historial de asignaciones y consumos; conserva también los movimientos históricos de pagos. El alta acredita las horas exactamente una vez y aumenta también el total institucional. Una clave duplicada se rechaza sin recargar saldo. Si cambiaron los valores predeterminados mientras estaba abierto el formulario, vuelve a abrir **Nueva licencia** para revisar la nueva dotación.
 
 Este registro sirve para el control local de soporte. No valida claves de activación contra los sistemas comerciales de SIABUC9, no genera licencias del software ni modifica su titularidad externa.
 
@@ -29,13 +29,13 @@ Este registro sirve para el control local de soporte. No valida claves de activa
 
 Para una ampliación administrativa, ADMIN abre la licencia y elige **Agregar horas**. Indica horas/minutos por canal y el motivo; confirma una vez. Se suman al saldo, conservando las horas incluidas al alta y el historial. Un reintento idéntico con el mismo identificador de solicitud devuelve el resultado previo sin volver a acreditar. Esta acción no registra dinero.
 
-Para una compra, ADMIN o BILLING crea una **Póliza** de la institución y selecciona **Licencia de la póliza**. El alta del contrato no acredita minutos. Sus pagos o solicitudes de pago aprobadas acreditan la licencia seleccionada y el total institucional en la misma transacción. No hagas además una asignación manual por esa misma compra.
+Las pólizas documentan el servicio contratado, pero no acreditan minutos. La ampliación se registra manualmente desde **Licencias → Agregar horas** por ADMIN. Los pagos y su validación han sido retirados; consulta [Alcance actual](ALCANCE-ACTUAL.md).
 
-La licencia de una póliza se fija al crearla y no se cambia después. Una renovación convertida desde la póliza anterior conserva esa licencia. Una cotización nueva sin antecedente sigue creando una póliza sin licencia; para contratar directamente soporte para una licencia utiliza **Pólizas → Nueva póliza**. Los pagos libres, sin póliza, conservan el saldo institucional sin licencia.
+La licencia de una póliza se fija al crearla y no se cambia después. Una renovación convertida desde la póliza anterior conserva esa licencia. Una cotización nueva sin antecedente sigue creando una póliza sin licencia; para contratar directamente soporte para una licencia utiliza **Pólizas → Nueva póliza**. Los saldos institucionales anteriores sin licencia se conservan.
 
 ## Registrar atención
 
-En **Nuevo caso**, selecciona **Licencia para esta solicitud**. La cuenta cliente sólo puede utilizar licencias de su propia institución. El caso conserva la licencia elegida; los consumos de correo y remoto, también los confirmados desde cronómetro, se descuentan de esa licencia y del total institucional.
+En **Nuevo caso**, selecciona **Licencia para esta solicitud**. La cuenta cliente sólo puede utilizar licencias de su propia institución. El caso conserva la licencia elegida; los consumos de correo y remoto, capturados manualmente, se descuentan de esa licencia y del total institucional.
 
 Crear un caso no consume minutos. Requiere saldo positivo del canal elegido. No se toma tiempo de otra licencia ni del otro canal. Anular una atención devuelve los minutos a la misma bolsa una sola vez. Para anular un pago debe quedar todo el tiempo correspondiente en la licencia que recibió la acreditación; las horas de otra licencia no sirven para respaldar la anulación.
 

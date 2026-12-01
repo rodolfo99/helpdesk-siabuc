@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Respaldos automáticos · 1.8.5
 
 Desde 1.6.0, SIABUC Helpdesk incluye un servicio Docker llamado **`backup`** y una sección **Respaldos**, exclusiva de **ADMIN**. El calendario comienza **desactivado** en una instalación nueva o al aplicar V16 por primera vez. Una actualización posterior, incluida 1.8.5, conserva el estado guardado; un respaldo también lo recupera al restaurar. Iniciar Docker o abrir la página no cambia ese estado.

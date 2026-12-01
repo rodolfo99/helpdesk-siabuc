@@ -18,35 +18,28 @@ public class PolicyService {
             BigDecimal agreedAmount,Long emailMinutes,Long remoteMinutes,Long licenseId) {}
     public record Policy(long id,long institutionId,String institutionName,String folio,String description,
             LocalDate validFrom,LocalDate validUntil,BigDecimal agreedAmount,String currency,long emailMinutes,long remoteMinutes,
-            String status,String validity,BigDecimal paidAmount,BigDecimal remainingAmount,long creditedEmailMinutes,
-            long creditedRemoteMinutes,long remainingEmailMinutes,long remainingRemoteMinutes,long paymentCount,long activePaymentCount,
+            String status,String validity,boolean protectedHistory,
             String createdBy,Instant createdAt,Instant updatedAt,String cancelReason,String cancelledBy,Instant cancelledAt,Long licenseId,String licenseNumber) {}
     public record History(long id,long policyId,String action,String description,Long paymentId,String createdBy,Instant createdAt) {}
-    public record Detail(Policy policy,List<History> history,List<Models.Payment> payments) {}
+    public record Detail(Policy policy,List<History> history) {}
     private final JdbcTemplate db;
     private final LicenseService licenses;
     public PolicyService(JdbcTemplate db, LicenseService licenses) { this.db=db; this.licenses=licenses; }
     private static final String SELECT="""
         SELECT s.*,l.number AS license_number,i.name AS institution_name,u.username AS creator,v.username AS canceller,
-          COALESCE(t.paid_amount,0) AS paid_amount,COALESCE(t.credited_email,0) AS credited_email,
-          COALESCE(t.credited_remote,0) AS credited_remote,COALESCE(t.payment_count,0) AS payment_count,
-          COALESCE(t.active_payment_count,0) AS active_payment_count
+          (EXISTS(SELECT 1 FROM payments p WHERE p.policy_id=s.id)
+           OR EXISTS(SELECT 1 FROM policy_installments pi WHERE pi.policy_id=s.id)) AS protected_history
         FROM support_policies s JOIN institutions i ON i.id=s.institution_id
         LEFT JOIN support_licenses l ON l.id=s.license_id
         JOIN app_users u ON u.id=s.created_by LEFT JOIN app_users v ON v.id=s.cancelled_by
-        LEFT JOIN (SELECT policy_id,SUM(CASE WHEN NOT voided THEN amount ELSE 0 END) AS paid_amount,
-          SUM(CASE WHEN NOT voided THEN email_minutes ELSE 0 END) AS credited_email,
-          SUM(CASE WHEN NOT voided THEN remote_minutes ELSE 0 END) AS credited_remote,
-          COUNT(*) AS payment_count,COUNT(*) FILTER(WHERE NOT voided) AS active_payment_count
-          FROM payments WHERE policy_id IS NOT NULL GROUP BY policy_id) t ON t.policy_id=s.id
         """;
     private static final RowMapper<Policy> POLICY=(r,n)->{
         LocalDate from=r.getDate("valid_from").toLocalDate(),until=r.getDate("valid_until").toLocalDate(),today=LocalDate.now(ZoneId.of("America/Mexico_City"));
-        BigDecimal amount=r.getBigDecimal("agreed_amount"),paid=r.getBigDecimal("paid_amount");
-        long email=r.getLong("email_minutes"),remote=r.getLong("remote_minutes"),emailPaid=r.getLong("credited_email"),remotePaid=r.getLong("credited_remote");
+        BigDecimal amount=r.getBigDecimal("agreed_amount");
+        long email=r.getLong("email_minutes"),remote=r.getLong("remote_minutes");
         return new Policy(r.getLong("id"),r.getLong("institution_id"),r.getString("institution_name"),r.getString("folio"),r.getString("description"),
             from,until,amount,r.getString("currency"),email,remote,r.getString("status"),today.isBefore(from)?"UPCOMING":today.isAfter(until)?"EXPIRED":"CURRENT",
-            paid,amount.subtract(paid),emailPaid,remotePaid,email-emailPaid,remote-remotePaid,r.getLong("payment_count"),r.getLong("active_payment_count"),
+            r.getBoolean("protected_history"),
             r.getString("creator"),instant(r.getTimestamp("created_at")),instant(r.getTimestamp("updated_at")),r.getString("cancel_reason"),
             r.getString("canceller"),instant(r.getTimestamp("cancelled_at")),r.getObject("license_id",Long.class),r.getString("license_number"));
     };
@@ -66,8 +59,7 @@ public class PolicyService {
             SELECT h.*,u.username AS creator FROM policy_history h JOIN app_users u ON u.id=h.created_by WHERE h.policy_id=? ORDER BY h.id DESC
             """,(r,n)->new History(r.getLong("id"),r.getLong("policy_id"),r.getString("action"),r.getString("description"),
                 r.getObject("payment_id",Long.class),r.getString("creator"),instant(r.getTimestamp("created_at"))),id);
-        List<Models.Payment> payments=db.query(HelpdeskService.PAYMENT_SELECT+" WHERE p.policy_id=? ORDER BY p.id DESC",HelpdeskService.PAYMENT,id);
-        return new Detail(p,history,payments);
+        return new Detail(p,history);
     }
     @Transactional
     public Detail create(PolicyInput input,Models.User actor) {
@@ -87,9 +79,7 @@ public class PolicyService {
         if(initial.institutionId()!=input.institutionId()) throw ApiException.conflict("No puede cambiarse la institución de una póliza existente.");
         lockInstitution(initial.institutionId(),true);lockForAccounting(id,initial.institutionId());Policy p=policy(id);
         if(!p.status().equals("ACTIVE")) throw ApiException.conflict("La póliza está cancelada y no puede modificarse.");
-        if(p.paymentCount()>0) throw ApiException.conflict("La póliza ya tiene historial de pagos, incluso si fueron anulados. Su contrato no puede modificarse.");
-        if(p.agreedAmount().compareTo(input.agreedAmount())!=0 && db.queryForObject("SELECT COUNT(*) FROM policy_installments WHERE policy_id=? AND NOT cancelled",Long.class,id)>0)
-            throw ApiException.conflict("La póliza tiene parcialidades programadas. Cancele el calendario antes de cambiar su importe.");
+        if(p.protectedHistory()) throw ApiException.conflict("La póliza conserva antecedentes financieros históricos y permanece de solo lectura.");
         uniqueFolio(input.folio(),id);
         db.update("""
             UPDATE support_policies SET folio=?,description=?,valid_from=?,valid_until=?,agreed_amount=?,email_minutes=?,remote_minutes=?,updated_at=NOW() WHERE id=?
@@ -103,7 +93,7 @@ public class PolicyService {
         required(reason,"Motivo de cancelación",10000);Policy initial=policy(id);
         lockInstitution(initial.institutionId(),false);lockForAccounting(id,initial.institutionId());Policy p=policy(id);
         if(!p.status().equals("ACTIVE")) throw ApiException.conflict("La póliza ya está cancelada.");
-        if(p.activePaymentCount()>0) throw ApiException.conflict("No puede cancelar una póliza con pagos vigentes. Un administrador debe anularlos primero si procede.");
+        if(p.protectedHistory()) throw ApiException.conflict("La póliza conserva antecedentes financieros históricos y permanece de solo lectura.");
         db.update("UPDATE support_policies SET status='CANCELLED',cancel_reason=?,cancelled_by=?,cancelled_at=NOW(),updated_at=NOW() WHERE id=?",clean(reason),actor.id(),id);
         event(id,"CANCEL_POLICY",null,actor,"Póliza "+p.folio()+" cancelada. Motivo: "+clean(reason)+". No se eliminó el historial ni se modificaron saldos.");
         return detail(id);
@@ -113,42 +103,7 @@ public class PolicyService {
     public void lockForAccounting(long policyId,long institutionId) {
         List<Long> matches=db.query("SELECT institution_id FROM support_policies WHERE id=? FOR UPDATE",(r,n)->r.getLong(1),policyId);
         if(matches.isEmpty()) throw ApiException.missing();
-        if(matches.get(0)!=institutionId) throw ApiException.conflict("La póliza no pertenece a la institución indicada en el pago.");
-    }
-    @Transactional(propagation=Propagation.MANDATORY)
-    public void validateInstallment(Models.PaymentInput input) {
-        if(input.policyId()==null)return;
-        lockForAccounting(input.policyId(),input.institutionId());Policy p=policy(input.policyId());
-        if(!p.status().equals("ACTIVE")) throw ApiException.conflict("La póliza está cancelada; no admite nuevos pagos ni acreditaciones.");
-        if(input.amount().compareTo(p.remainingAmount())>0 || input.emailMinutes()>p.remainingEmailMinutes() || input.remoteMinutes()>p.remainingRemoteMinutes())
-            throw ApiException.conflict("El movimiento excede el importe o los minutos pendientes de acreditar de la póliza.");
-        if(input.amount().signum()==0 && p.paidAmount().compareTo(p.agreedAmount())!=0)
-            throw ApiException.conflict("Para acreditar minutos sin un nuevo cobro, la póliza debe estar liquidada monetariamente. Registre primero los abonos pendientes.");
-    }
-    /** A zero-amount credit is backed by monetary settlement, so its supporting money cannot disappear first. */
-    @Transactional(propagation=Propagation.MANDATORY)
-    public void validatePaymentVoid(Models.Payment payment) {
-        if(payment.policyId()==null || payment.amount().signum()==0)return;
-        Policy p=policy(payment.policyId());
-        if(p.paidAmount().subtract(payment.amount()).compareTo(p.agreedAmount())>=0)return;
-        Long dependent=db.queryForObject("SELECT COUNT(*) FROM payments WHERE policy_id=? AND NOT voided AND amount=0",Long.class,p.id());
-        if(dependent>0)throw ApiException.conflict("La póliza tiene acreditaciones sin nuevo cobro respaldadas por su liquidación. Anule primero esas acreditaciones, si conservan saldo suficiente, antes de anular este pago.");
-    }
-    @Transactional(propagation=Propagation.MANDATORY)
-    public void paymentEvent(Models.Payment payment,Models.User actor,boolean voided,String reason) {
-        if(payment.policyId()==null)return;
-        String details=(voided?"Pago anulado":"Pago o acreditación registrado")+". Referencia: "+payment.reference()+"; importe: $"+payment.amount().toPlainString()
-            +" "+payment.currency()+"; método: "+methodLabel(payment.method())+"; correo: "+payment.emailMinutes()+" min; remoto: "+payment.remoteMinutes()+" min. "
-            +(voided?"Motivo: "+clean(reason):"Descripción: "+payment.notes());
-        db.update("UPDATE support_policies SET updated_at=NOW() WHERE id=?",payment.policyId());
-        event(payment.policyId(),voided?"VOID_PAYMENT":"CREATE_PAYMENT",payment.id(),actor,details);
-    }
-    public static String methodLabel(Models.PaymentMethod method) {
-        return switch(method) {
-            case TRANSFER -> "Transferencia";case DEPOSIT -> "Depósito";case CASH -> "Efectivo";
-            case CREDIT_CARD -> "Tarjeta de crédito";case DEBIT_CARD -> "Tarjeta de débito";
-            case CHECK -> "Cheque";case OTHER -> "Otro";case CARD -> "Tarjeta (registro compatible)";
-        };
+        if(matches.get(0)!=institutionId) throw ApiException.conflict("La póliza no pertenece a la institución indicada.");
     }
     private void lockInstitution(long id,boolean requireActive) {
         List<Boolean> rows=db.query("SELECT active FROM institutions WHERE id=? FOR UPDATE",(r,n)->r.getBoolean(1),id);
