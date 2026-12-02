@@ -105,16 +105,10 @@ class TechnicianIntegrationIT extends ApiIntegrationSupport {
         assertThat(success(admin.put("/cases/"+own.path("id").asLong(),edit)).path("assignedAdminId").asLong()).isEqualTo(uid(admin));
     }
 
-    @Test void technicianTimerCommitsOnceAndRemoteAgendaRemainsOwnedByItsResponsible() throws Exception {
+    @Test void technicianManualTimeAndRemoteAgendaRemainOwnedByTheirResponsible() throws Exception {
         Client tech=technician(),other=technician();long institution=institution(30,30),id=supportCase(institution,"REMOTE");
         Client customer=institutionUser(institution);
-        long timer=success(tech.post("/cases/"+id+"/timer/start",Map.of())).path("id").asLong();
-        assertStatus(other.post("/timers/"+timer+"/finish",Map.of()),404);
-        success(tech.post("/timers/"+timer+"/pause",Map.of()));success(tech.post("/timers/"+timer+"/resume",Map.of()));
-        success(tech.post("/timers/"+timer+"/finish",Map.of()));
-        var commit=Map.of("minutes",2,"channel","REMOTE","description","Atención remota con cronómetro","internal",false,"adjustmentReason","Confirmación acordada de dos minutos");
-        JsonNode confirmed=success(tech.post("/timers/"+timer+"/commit",commit));
-        assertThat(success(tech.post("/timers/"+timer+"/commit",commit))).isEqualTo(confirmed);
+        addEntry(tech,id,"Atención remota", "REMOTE",2,false,200);
         assertBalance(institution,0,30,2,28);
         Instant start=Instant.now().plusSeconds(7200),end=start.plusSeconds(1800);
         var proposal=new LinkedHashMap<String,Object>(Map.of("startsAt",start.toString(),"endsAt",end.toString(),"note","Revisión con cliente"));

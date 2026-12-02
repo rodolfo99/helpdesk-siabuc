@@ -1,4 +1,4 @@
-name: SIABUC 1.9.1 verify
+name: SIABUC 1.9.2 verify
 on:
   pull_request:
   workflow_dispatch:
@@ -44,10 +44,6 @@ jobs:
           python3 -m unittest discover -s tests/ops
           python3 -m unittest discover -s tests/smtp
           python3 -m py_compile scripts/manage.py
-      - name: Backup startup permissions (real Docker, isolated project)
-        run: |
-          sudo python3 -m unittest tests.ops.test_backup_permissions -v
-          sudo python3 tests/ops/backup_permissions_smoke.py
       - name: Docker Compose with direct Gmail
         run: |
           export SMTP_HOST=smtp.gmail.com
@@ -89,6 +85,8 @@ jobs:
           npm ci
           npm test
           npm run build
+      - name: Development server and API proxy (stub API)
+        run: python3 tests/ops/dev_server_smoke.py
       - name: Java 17 tests on PostgreSQL 17
         working-directory: backend
         run: |
@@ -119,7 +117,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: SIABUC-Helpdesk-1.9.1-navigation
+          name: SIABUC-Helpdesk-1.9.2-navigation
           path: ${{ runner.temp }}/siabuc-navigation/*.png
           if-no-files-found: ignore
           retention-days: 14
@@ -127,16 +125,16 @@ jobs:
         run: |
           python3 - <<'PY'
           import json,pathlib
-          assert pathlib.Path('VERSION').read_text().strip() == '1.9.1'
-          assert json.loads(pathlib.Path('frontend/package.json').read_text())['version']=='1.9.1'
-          assert json.loads(pathlib.Path('frontend/package-lock.json').read_text())['version']=='1.9.1'
-          assert '1.9.1' in pathlib.Path('backend/pom.xml').read_text()
-          assert 'siabuc-helpdesk-1.9.1.jar' in pathlib.Path('backend/Dockerfile').read_text()
+          assert pathlib.Path('VERSION').read_text().strip() == '1.9.2'
+          assert json.loads(pathlib.Path('frontend/package.json').read_text())['version']=='1.9.2'
+          assert json.loads(pathlib.Path('frontend/package-lock.json').read_text())['version']=='1.9.2'
+          assert '1.9.2' in pathlib.Path('backend/pom.xml').read_text()
+          assert 'siabuc-helpdesk-1.9.2.jar' in pathlib.Path('backend/Dockerfile').read_text()
           assert not pathlib.Path('.env').exists()
           PY
-          python3 scripts/release-1.9.1.py --package --output release-output
+          python3 scripts/release-1.9.2.py --package --output release-output
       - uses: actions/upload-artifact@v4
         with:
-          name: SIABUC-Helpdesk-1.9.1-source
+          name: SIABUC-Helpdesk-1.9.2-source
           path: release-output/*
           retention-days: 14

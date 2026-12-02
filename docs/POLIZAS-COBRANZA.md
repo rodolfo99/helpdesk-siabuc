@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Pólizas, cobranza y acreditación de horas — versión 1.8.5
 
 **Licencias incluidas en 1.8.5:** consulte [Licencias y horas predeterminadas](LICENCIAS-HORAS.md). Las pólizas pueden vincularse a una licencia y sus pagos acreditan esa bolsa; los saldos anteriores permanecen sin licencia.

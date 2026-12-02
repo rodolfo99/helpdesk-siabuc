@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Contrato de integración — SIABUC Helpdesk 1.8.5
 
 Base `/api`. Instantes ISO 8601 UTC; fechas civiles de pagos y pólizas `YYYY-MM-DD`, sin conversión de zona horaria. Identificadores numéricos. Unidad de soporte: minutos enteros (no flotantes). Roles `ADMIN`, `TECH`, `USER` y `BILLING`; canales `EMAIL` y `REMOTE`; estados `OPEN`, `IN_PROGRESS`, `WAITING_CLIENT`, `RESOLVED` y `CLOSED`. `OPEN` conserva el identificador del contrato anterior y se muestra como «Recibido».

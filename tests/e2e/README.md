@@ -1,11 +1,11 @@
 # Pruebas del sistema en navegador
 
-## Regresiones de 1.8.5 validadas en CI
+## Regresiones vigentes y evidencia histórica
 
-El workflow [SIABUC 1.8.5 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
+El workflow [SIABUC 1.9.2 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
 
 - `case-workflow-v183.ui.mjs`: cuatro escenarios de estados, filtros/vistas, motivo y reapertura, respuesta del cliente en espera y pantalla móvil de 390 px.
-- `licenses.ui.mjs`: seis escenarios de configuración y revisión de dotaciones, alta/consulta de licencias, ampliaciones, selección de licencia en casos y permisos de navegación.
+- `licenses.ui.mjs`: siete escenarios de configuración y revisión de dotaciones, alta/consulta de licencias, ampliaciones, selección de licencia en casos y permisos de navegación, incluida la ausencia de los ocho módulos retirados para los cuatro roles.
 
 Los nombres de los archivos conservan su origen histórico. No requieren una cuenta real ni crean datos en PostgreSQL. La [ejecución final de la PR #21](https://github.com/rodolfo99/helpdesk-siabuc/actions/runs/40712986386), head `2c4ca8e8819d29507e8935d031a7d09acbbc02c4`, aprobó **4 + 6 escenarios**. Consulte [Validación](../../docs/VALIDACION.md) para las pruebas Java con PostgreSQL y los ensayos reales de imágenes; la simulación del navegador no acredita esas capas.
 
@@ -29,7 +29,7 @@ El [registro 1.8.3](../../docs/VALIDACION-1.8.3.md) conserva su evidencia origin
 ## Herramientas de regresión de versiones anteriores
 
 Los apartados siguientes describen suites originadas en versiones previas y
-su alcance individual. Se conservan como herramientas auxiliares; la presencia
+su alcance individual. Los flujos que incluyen módulos retirados son referencias históricas y ya no deben ejecutarse contra esta rama. La presencia
 de un comando o una cifra de escenarios no afirma que esa suite se haya ejecutado
 contra el head actual. Compruebe su compatibilidad con la interfaz elegida y
 consulte [Validación](../../docs/VALIDACION.md) para la evidencia por revisión.

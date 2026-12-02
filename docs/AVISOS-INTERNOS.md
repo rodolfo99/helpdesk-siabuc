@@ -16,10 +16,10 @@ La campana se actualiza cada 30 segundos mientras la cuenta está conectada. Tam
 | Evento | Destinatarios dentro de la plataforma |
 | --- | --- |
 | Alta o actualización pública del caso, comentario, cambio de estado o asignación | Responsable de soporte (ADMIN o TECH) y usuarios activos de la institución cliente. Si el caso no tiene responsable, todo el personal de soporte activo. |
-| Nota interna y otras actualizaciones internas | Responsable de soporte; si no hay responsable, personal ADMIN y TECH activo. Nunca Cliente ni Cobranza. |
-| Saldo bajo de correo o remoto | Administración, Técnicos, Cobranza y usuarios activos de la institución afectada. |
+| Nota interna y otras actualizaciones internas | Responsable de soporte; si no hay responsable, personal ADMIN y TECH activo. Nunca Cliente ni Comercialización. |
+| Saldo bajo de correo o remoto | Administración, Técnicos, Comercialización y usuarios activos de la institución afectada. |
 
-Quien realiza una actualización del caso no recibe un aviso de su propia acción. Los avisos de saldo son automáticos y sí pueden llegar al administrativo que registró el consumo. Los usuarios de cobranza no reciben información de casos ni enlaces a casos.
+Quien realiza una actualización del caso no recibe un aviso de su propia acción. Los avisos de saldo son automáticos y sí pueden llegar al administrativo que registró el consumo. Los usuarios de comercialización no reciben información de casos ni enlaces a casos.
 
 Los permisos se comprueban de nuevo al consultar o marcar un aviso. La API habitual no permite cambiar el rol o la institución de una cuenta existente: debe crearse otra cuenta. Como defensa adicional para datos heredados o importados, si esos datos cambian en la base de datos, los avisos de otra institución o de un ámbito administrativo anterior quedan inaccesibles. Los avisos no permiten consultar casos de otra institución.
 

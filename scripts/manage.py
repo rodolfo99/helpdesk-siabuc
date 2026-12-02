@@ -37,10 +37,6 @@ DEFAULTS = {
     "DB_USER": "siabuc",
     "ADMIN_USERNAME": "admin",
     "COOKIE_SECURE": "false",
-    "REPORTING_TIME_ZONE": "America/Mexico_City",
-    "BACKUP_DIRECTORY": "./backups/automatic",
-    "BACKUP_UID": str(os.getuid()) if hasattr(os, "getuid") else "0",
-    "BACKUP_GID": str(os.getgid()) if hasattr(os, "getgid") else "0",
     "ADMIN_EMAIL": "",
     "MAIL_ENABLED": "false",
     "SMTP_HOST": "",
@@ -76,7 +72,7 @@ FRESH_DEFAULTS = {
     "MAIL_FROM_NAME": "Soporte SIABUC",
 }
 # Accept obsolete keys in existing .env files without applying or rewriting them.
-LEGACY_IGNORED_KEYS = {"SMTP_NETWORK_SUBNET"}
+LEGACY_IGNORED_KEYS = {"SMTP_NETWORK_SUBNET", "BACKUP_DIRECTORY", "BACKUP_UID", "BACKUP_GID", "REPORTING_TIME_ZONE"}
 ALLOWED_KEYS = set(DEFAULTS) | {"DB_PASSWORD", "ADMIN_PASSWORD"} | LEGACY_IGNORED_KEYS
 ENV_VALUE_PATTERN = r"[A-Za-z0-9_./:@%+=,!\-]+"
 
@@ -200,14 +196,6 @@ def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
     return subprocess.run(command, check=True, **kwargs)
 
 
-def digest_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def config(create: bool = False, prompt_db_password: bool = False, prompt_mail: bool = False,
            prompt_smtp: bool = False) -> dict[str, str]:
     if not ENV_FILE.exists():
@@ -277,11 +265,6 @@ def config(create: bool = False, prompt_db_password: bool = False, prompt_mail: 
         fail("Los seis puertos publicados de PostgreSQL, Spring, Angular, SMTP interno y Mailpit deben ser diferentes.")
     if values["COOKIE_SECURE"] not in {"true", "false"}:
         fail("COOKIE_SECURE debe ser true o false.")
-    if not values["BACKUP_DIRECTORY"].strip() or len(values["BACKUP_DIRECTORY"]) > 1000:
-        fail("BACKUP_DIRECTORY debe indicar una carpeta privada de hasta 1000 caracteres.")
-    for key in ("BACKUP_UID", "BACKUP_GID"):
-        if not values[key].isdecimal() or not 0 <= int(values[key]) <= 2147483647:
-            fail(f"{key} debe ser un identificador numérico de usuario/grupo válido.")
     if not prompt_mail and not prompt_smtp:
         validate_mail(values)
     if not prompt_smtp:
@@ -545,10 +528,6 @@ def compose(values: dict[str, str], *arguments: str, **kwargs):
         extra_files = ["-f", str(ROOT / "docker-compose.dev.yml")]
     env = os.environ.copy()
     env.update(values)
-    backup_directory = Path(values.get("BACKUP_DIRECTORY", "./backups/automatic")).expanduser()
-    if not backup_directory.is_absolute():
-        backup_directory = ROOT / backup_directory
-    env["BACKUP_DIRECTORY"] = str(backup_directory.resolve())
     profiles = [p for p in env.get("COMPOSE_PROFILES", "").split(",") if p and p != "local-smtp"]
     if values.get("SMTP_HOST") == "smtp":
         profiles.append("local-smtp")
@@ -596,7 +575,7 @@ def build_native() -> None:
     run(["mvn", "-B", "-ntp", "package"], cwd=ROOT / "backend")
     run(["npm", "ci"], cwd=ROOT / "frontend")
     run(["npm", "run", "build"], cwd=ROOT / "frontend")
-    print("Compilación terminada: backend/target/siabuc-helpdesk-1.9.1.jar y frontend/dist/helpdesk/browser/.")
+    print("Compilación terminada: backend/target/siabuc-helpdesk-1.9.2.jar y frontend/dist/helpdesk/browser/.")
 
 
 def wait_http(url: str, process: subprocess.Popen, log_path: Path, timeout: int = 180) -> None:
@@ -655,7 +634,7 @@ def development(values: dict[str, str]) -> None:
     previous_sigterm = signal.signal(signal.SIGTERM, interrupted)
     try:
         commands = [
-            (["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.1.jar")],
+            (["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.2.jar")],
              ROOT / "backend", RUNTIME / "backend.log", f"http://127.0.0.1:{values['SERVER_PORT']}/api/health"),
             (["npm", "start", "--", "--host", "127.0.0.1", "--port", values["FRONTEND_PORT"]],
              ROOT / "frontend", RUNTIME / "frontend.log", f"http://127.0.0.1:{values['FRONTEND_PORT']}/"),
@@ -694,157 +673,6 @@ def development(values: dict[str, str]) -> None:
         marker.unlink(missing_ok=True)
 
 
-def prepare_automatic_backup_directory(values: dict[str, str]) -> Path:
-    """Create a dedicated destination; permission repair is confined to its bind mount."""
-    destination = Path(values.get("BACKUP_DIRECTORY", "./backups/automatic")).expanduser()
-    if not destination.is_absolute():
-        destination = ROOT / destination
-    # Reject links before resolving: an automatic repair must not follow a link
-    # to a different directory. Normal filesystem mount points remain supported.
-    if any(path.is_symlink() for path in (destination, *destination.parents)):
-        fail("BACKUP_DIRECTORY no admite enlaces simbólicos; indique la carpeta real exclusiva de copias.")
-    destination = destination.resolve()
-    protected = {ROOT.resolve(), *ROOT.resolve().parents, Path.home().resolve(), Path(destination.anchor)}
-    if os.name == "posix":
-        protected.update(Path(path) for path in (
-            "/bin", "/boot", "/dev", "/etc", "/home", "/lib", "/lib64", "/media", "/mnt",
-            "/opt", "/proc", "/root", "/run", "/sbin", "/srv", "/sys", "/tmp", "/usr", "/var"))
-    if destination in protected:
-        fail("BACKUP_DIRECTORY debe ser una carpeta exclusiva de copias, no una raíz, carpeta personal o del sistema.")
-    destination.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if not destination.is_dir():
-        fail("BACKUP_DIRECTORY no es un directorio.")
-    return destination
-
-
-# Executed with the normal backup service identity. Exit 73 identifies only an
-# access denial; disk-full, read-only mounts and Docker failures must not chown.
-BACKUP_WRITE_PROBE = """import os, sys, tempfile
-try:
-    descriptor, path = tempfile.mkstemp(prefix='.siabuc-write-check-', dir=sys.argv[1])
-    os.close(descriptor)
-    os.unlink(path)
-except PermissionError:
-    sys.exit(73)
-except OSError:
-    sys.exit(74)
-"""
-
-# A short-lived container has CHOWN/FOWNER only for this step. Never recurse or
-# change a backup file; retain existing group/other access bits on the directory.
-BACKUP_PERMISSION_REPAIR = """import os, stat, sys
-descriptor = os.open(sys.argv[1], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-try:
-    previous = os.fstat(descriptor)
-    os.fchown(descriptor, int(sys.argv[2]), int(sys.argv[3]))
-    os.fchmod(descriptor, stat.S_IMODE(previous.st_mode) | 0o700)
-finally:
-    os.close(descriptor)
-"""
-
-
-def verify_automatic_backup_permissions(values: dict[str, str]) -> Path:
-    """Repair a denied directory, then verify the same mount/user used by backup."""
-    destination = prepare_automatic_backup_directory(values)
-    uid, gid = values["BACKUP_UID"], values["BACKUP_GID"]
-    compose(values, "build", "backup")
-
-    def probe() -> int:
-        try:
-            compose(values, "run", "--rm", "--no-deps", "-T", "--entrypoint", "python3",
-                    "backup", "-c", BACKUP_WRITE_PROBE, "/backups",
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            return 0
-        except subprocess.CalledProcessError as error:
-            return error.returncode
-
-    result = probe()
-    if result == 73 and not IS_WINDOWS:
-        # Recheck the source immediately before a privileged operation. Docker
-        # performs the ownership change in its own UID namespace (rootless too).
-        prepare_automatic_backup_directory(values)
-        print(f"Preparando permisos de respaldos: {destination} para UID/GID {uid}:{gid}.", flush=True)
-        try:
-            compose(values, "run", "--rm", "--no-deps", "-T", "--user", "0:0",
-                    "--cap-add", "CHOWN", "--cap-add", "FOWNER", "--entrypoint", "python3",
-                    "backup", "-c", BACKUP_PERMISSION_REPAIR, "/backups", uid, gid,
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except subprocess.CalledProcessError:
-            fail(f"No se pudieron ajustar los permisos de {destination} para {uid}:{gid}. "
-                 "Revise los permisos/ACL y el montaje del destino. No se modificaron archivos de respaldo.")
-        result = probe()
-    if result:
-        advice = ("Revise los permisos de la carpeta compartida en Docker Desktop." if IS_WINDOWS else
-                  "Revise los permisos/ACL, el espacio libre y que el montaje permita escritura.")
-        fail(f"No se pudo verificar escritura en {destination} desde backup (UID/GID {uid}:{gid}). "
-             f"{advice} No se inició el resto de servicios.")
-    print(f"Escritura de respaldos verificada: {destination} (UID/GID {uid}:{gid}).")
-    return destination
-
-
-def backup(values: dict[str, str], output: str | None) -> None:
-    docker_ready(values)
-    destination = Path(output).expanduser().resolve() if output else ROOT / "backups" / (
-        "siabuc-" + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + ".dump")
-    destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if destination.exists():
-        fail("El archivo destino ya existe. Elija otro nombre para conservar la copia anterior.")
-    created = False
-    try:
-        descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
-        created = True
-        with os.fdopen(descriptor, "wb") as handle:
-            compose(values, "exec", "-T", "db", "pg_dump", "-U", values["DB_USER"],
-                    "-d", values["DB_NAME"], "--format=custom", "--no-owner", stdout=handle)
-    except Exception:
-        if created:
-            destination.unlink(missing_ok=True)
-        raise
-    digest = digest_file(destination)
-    checksum = destination.with_suffix(destination.suffix + ".sha256")
-    checksum.write_text(f"{digest}  {destination.name}\n", encoding="utf-8")
-    os.chmod(checksum, 0o600)
-    print(f"Copia creada: {destination}\nSHA-256: {checksum}")
-
-
-def restore(values: dict[str, str], filename: str, confirmed: bool) -> None:
-    if not confirmed:
-        fail("Restaurar reemplaza los datos actuales. Cree una copia y repita con --confirmar-reemplazo.")
-    source = Path(filename).expanduser().resolve()
-    if not source.is_file():
-        fail("No existe el archivo de respaldo indicado.")
-    if (RUNTIME / "dev.pid").exists():
-        fail("Detenga antes la sesión de desarrollo con Ctrl+C. No restaure mientras haya procesos nativos activos.")
-    checksum = source.with_suffix(source.suffix + ".sha256")
-    if checksum.exists():
-        try:
-            checksum_fields = checksum.read_text(encoding="utf-8").split()
-        except UnicodeDecodeError:
-            fail("El archivo de verificación SHA-256 no contiene texto válido; no se inició la restauración.")
-        if not checksum_fields or not re.fullmatch(r"[A-Fa-f0-9]{64}", checksum_fields[0]):
-            fail("El archivo de verificación SHA-256 está vacío o es inválido; no se inició la restauración.")
-        if digest_file(source) != checksum_fields[0].lower():
-            fail("SHA-256 incorrecto: la copia no coincide con su archivo de verificación.")
-    docker_ready(values)
-    compose(values, "up", "-d", "--wait", "--wait-timeout", "180", "db")
-    compose(values, "--profile", "local-smtp", "stop", "backup", "frontend", "backend", "smtp")
-    try:
-        with source.open("rb") as handle:
-            compose(values, "exec", "-T", "db", "pg_restore", "-U", values["DB_USER"],
-                    "-d", values["DB_NAME"], "--clean", "--if-exists", "--no-owner", "--no-privileges",
-                    "--single-transaction", "--exit-on-error", stdin=handle)
-    except subprocess.CalledProcessError:
-        fail("Falló la restauración transaccional. Respaldos automáticos, Spring, Angular y Postfix siguen detenidos; revise el error antes de reiniciar.")
-    print("Restauración terminada. Se conservarán las cuentas y contraseñas del respaldo.")
-    print("Ejecute iniciar.bat para iniciar todos los servicios." if IS_WINDOWS else "Ejecute ./iniciar.sh para iniciar todos los servicios, o ./iniciar-dev.sh para desarrollo.")
-
-
-def backup_filename(value: str) -> str:
-    if not value.strip():
-        raise argparse.ArgumentTypeError("El nombre o ruta del respaldo no puede estar vacío ni contener sólo espacios.")
-    return value
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -861,31 +689,7 @@ def main() -> None:
     build = sub.add_parser("build")
     build.add_argument("--docker", action="store_true")
     sub.add_parser("dev")
-    save = sub.add_parser("backup", description="Crear un respaldo PostgreSQL. Sin archivo, genera un nombre con fecha en backups/.",
-                          formatter_class=argparse.RawDescriptionHelpFormatter,
-                          epilog=f'Ejemplos:\n  {launcher("respaldar")}\n  {launcher("respaldar")} --nombre-respaldo "copias/siabuc lunes.dump"')
-    save.add_argument("archivo", nargs="?", type=backup_filename, metavar="ARCHIVO",
-                      help="Nombre o ruta literal del respaldo; alternativa a --nombre-respaldo.")
-    save.add_argument("--nombre-respaldo", type=backup_filename, metavar="ARCHIVO",
-                      help="Nombre o ruta del archivo, relativo al directorio actual si no es absoluto; no se añade extensión.")
-    recover = sub.add_parser("restore", description="Restaurar un respaldo PostgreSQL. Indique ARCHIVO o --nombre-respaldo, nunca ambos.",
-                             formatter_class=argparse.RawDescriptionHelpFormatter,
-                             epilog=f'Ejemplo:\n  {launcher("restaurar")} --nombre-respaldo "copias/siabuc lunes.dump" --confirmar-reemplazo')
-    recover.add_argument("archivo", nargs="?", type=backup_filename, metavar="ARCHIVO",
-                         help="Nombre o ruta del respaldo existente; alternativa a --nombre-respaldo.")
-    recover.add_argument("--nombre-respaldo", type=backup_filename, metavar="ARCHIVO",
-                         help="Nombre o ruta del respaldo existente, relativo al directorio actual si no es absoluto.")
-    recover.add_argument("--confirmar-reemplazo", action="store_true",
-                         help="Autorizar reemplazar los datos actuales con el respaldo indicado.")
     args = parser.parse_args()
-    if args.command in {"backup", "restore"}:
-        command_parser = save if args.command == "backup" else recover
-        if args.archivo is not None and args.nombre_respaldo is not None:
-            command_parser.error("Indique el archivo como argumento o con --nombre-respaldo; no combine ambas formas.")
-        if args.nombre_respaldo is not None:
-            args.archivo = args.nombre_respaldo
-        if args.command == "restore" and args.archivo is None:
-            command_parser.error("Debe indicar un respaldo mediante ARCHIVO o --nombre-respaldo ARCHIVO.")
     if args.command == "build" and not args.docker:
         build_native()
         return
@@ -913,8 +717,7 @@ def main() -> None:
             compose(values, "up", "-d", "--wait", "--wait-timeout", "180", "db")
             print(f"PostgreSQL listo en 127.0.0.1:{values['DB_PORT']}.")
         else:
-            verify_automatic_backup_permissions(values)
-            compose(values, "up", "-d", "--build", "--wait", "--wait-timeout", "300")
+            compose(values, "up", "-d", "--build", "--remove-orphans", "--wait", "--wait-timeout", "300")
             print(f"SIABUC Helpdesk web: http://{values['WEB_BIND_HOST']}:{values['FRONTEND_PORT']} (si usa 0.0.0.0, sustituya por su IP LAN).")
             credentials(values)
             smtp_information(values)
@@ -924,16 +727,12 @@ def main() -> None:
         print("Contenedores detenidos. Se conservaron los volúmenes de PostgreSQL, la cola SMTP y Mailpit si se utilizó.")
     elif args.command == "build":
         docker_ready(values)
-        services = ["backend", "frontend", "backup"]
+        services = ["backend", "frontend"]
         if values["SMTP_HOST"] == "smtp":
             services.append("smtp")
         compose(values, "build", *services)
     elif args.command == "dev":
         development(values)
-    elif args.command == "backup":
-        backup(values, args.archivo)
-    elif args.command == "restore":
-        restore(values, args.archivo, args.confirmar_reemplazo)
 
 
 if __name__ == "__main__":

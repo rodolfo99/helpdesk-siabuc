@@ -57,7 +57,7 @@ export interface MailConfig {
   template: `
     @if (!detail()) {
     <div class="page-heading">
-      <div><div class="eyebrow">COMUNICACIÓN</div><h1>Correo y notificaciones</h1><p>Supervisa los avisos de casos y pagos y revisa su entrega.</p></div>
+      <div><div class="eyebrow">COMUNICACIÓN</div><h1>Correo y notificaciones</h1><p>Supervisa los avisos de soporte y revisa su entrega.</p></div>
       @if (isAdmin()) {<button class="btn secondary" (click)="load()" [disabled]="busy()">{{busy() ? 'Procesando…' : '↻ Actualizar'}}</button>}
     </div>
     }
@@ -169,7 +169,7 @@ export interface MailConfig {
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="6"><div class="empty-state"><span aria-hidden="true">✉</span><h3>{{busy() ? 'Cargando notificaciones…' : 'Sin notificaciones para mostrar'}}</h3><p>{{search || statusFilter !== 'all' ? 'Ajusta el estado o la búsqueda.' : 'Aquí aparecerán los avisos que generen los casos y los pagos.'}}</p></div></td></tr>
+              <tr><td colspan="6"><div class="empty-state"><span aria-hidden="true">✉</span><h3>{{busy() ? 'Cargando notificaciones…' : 'Sin notificaciones para mostrar'}}</h3><p>{{search || statusFilter !== 'all' ? 'Ajusta el estado o la búsqueda.' : 'Aquí aparecerán los avisos que generen los casos de soporte.'}}</p></div></td></tr>
             }
           </tbody>
         </table></div>
@@ -266,9 +266,9 @@ export class NotificationsComponent extends PageState implements OnInit, OnDestr
   reference(item: Notification) {
     if (item.caseId !== null) return `Caso #${item.caseId}`;
     if (item.paymentId !== null) return `Pago #${item.paymentId}`;
-    return 'Sin caso ni pago asociado';
+    return 'Aviso general';
   }
-  canRetry(item: Notification) { return item.status === 'FAILED' || item.status === 'SKIPPED'; }
+  canRetry(item: Notification) { return item.paymentId === null && !['CREATE_PAYMENT','VOID_PAYMENT'].includes(item.eventType) && (item.status === 'FAILED' || item.status === 'SKIPPED'); }
   setPaused(paused: boolean) {
     void this.perform(async () => {
       this.requireAdmin();

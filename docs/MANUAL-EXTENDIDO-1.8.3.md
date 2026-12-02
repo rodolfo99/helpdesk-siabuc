@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Manual extendido de uso de SIABUC Helpdesk 1.8.3
 
 > **Documento histórico.** Conserva los procedimientos y resultados de la versión indicada en el título.

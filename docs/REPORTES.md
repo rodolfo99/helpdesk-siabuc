@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Reportes de casos y consumo — 1.8.5
 
 Disponible desde la versión 1.4.0 en **Reportes**, para cuentas con rol **ADMIN**. El módulo permite consultar y descargar casos y atenciones por institución, administrativo, canal y periodo. Las cuentas de Técnico, Cliente y Cobranza no pueden acceder a estos reportes ni a sus archivos. Cobranza conserva su acceso al historial de pagos.

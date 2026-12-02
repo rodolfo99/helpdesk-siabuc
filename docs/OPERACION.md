@@ -1,4 +1,4 @@
-# Instalación, compilación y operación · 1.9.1
+# Instalación, compilación y operación · 1.9.2
 
 **Portales de acceso:** clientes en `/poliza`; la cuenta inicial y el personal interno ingresan en `/poliza/admin`, con el usuario y la contraseña configurados en el sistema. La raíz `/` redirige al portal de clientes.
 
@@ -9,7 +9,7 @@ En Linux se usan los scripts Bash `.sh`. En Windows se usan los `.bat` desde CMD
 1. Instale Docker Engine y el complemento `docker compose` mediante el procedimiento oficial de su sistema. Confirme que `docker info` funciona con su usuario. Si requiere privilegios, configure el acceso a Docker conforme a las políticas de su equipo.
 2. Descomprima el proyecto. Desde su carpeta, ejecute `chmod +x ./*.sh` si hace falta.
 3. Ejecute `./configurar.sh`. Abra `.env` con un editor y ajuste los puertos antes de iniciar. Mantenga el archivo fuera del control de versiones.
-4. Ejecute `./iniciar.sh`. Compose compila las imágenes, arranca PostgreSQL y, solo con `SMTP_HOST=smtp`, Postfix; espera la salud de PostgreSQL, inicia Spring con migraciones Flyway y finalmente sirve Angular con Nginx e inicia el servicio `backup` en espera. Su calendario está desactivado por defecto.
+4. Ejecute `./iniciar.sh`. Compose compila las imágenes, arranca PostgreSQL y, solo con `SMTP_HOST=smtp`, Postfix; espera la salud de PostgreSQL, inicia Spring con migraciones Flyway y finalmente sirve Angular con Nginx.
 5. Abra el puerto `FRONTEND_PORT` del anfitrión. Por defecto es `http://127.0.0.1:4200`.
 6. Inicie sesión como `ADMIN_USERNAME` usando `ADMIN_PASSWORD` y cambie la contraseña desde Mi cuenta.
 
@@ -17,7 +17,7 @@ Para elegir la contraseña PostgreSQL antes del primer arranque, ejecute `./conf
 
 La cuenta administrativa se inicializa cuando no existe un administrador activo. Durante la operación normal siempre debe conservar al menos uno. No existe un usuario invitado ni una contraseña fija para la instalación. Las contraseñas de demostraciones o pruebas automatizadas no se usan en este flujo.
 
-Para actualizar a 1.9.1, conserve `.env`, el nombre del proyecto y los volúmenes, y cree primero un respaldo. Flyway aplica las migraciones pendientes hasta V31; V1–V27 se conservan y V28–V31 incorporan guía inicial, lecturas de respuestas, recursos oficiales y bloqueo de clientes. V26 añade los cinco estados de casos sin eliminar datos ni cambiar saldos. Consulte [VERSION-1.9.1.md](VERSION-1.9.1.md) y [Licencias](LICENCIAS-HORAS.md) para compatibilidad y retroceso. La [migración a 1.1](MIGRACION-1.1.md) se conserva como referencia histórica de V2/V3, no como lista completa de la versión actual.
+Para actualizar desde 1.9.1 conserva `.env`, el nombre del proyecto y sus volúmenes. Flyway aplica V32 sin alterar V1–V31; consulta [Alcance y actualización](ALCANCE-ACTUAL.md).
 
 Una configuración nueva preselecciona Gmail directo con `MAIL_ENABLED=false`, sin usuario, contraseña ni remitente. Un `.env` anterior conserva su proveedor y activación; si no incluía correo, sigue desactivado. `./configurar.sh --gmail-directo` configura Gmail sin Postfix; no prueba autenticación ni envía mensajes. Al reactivar se respetará también la pausa administrativa guardada en PostgreSQL.
 
@@ -37,7 +37,7 @@ El Dockerfile del servidor utiliza Maven con JDK 17 y ejecuta `mvn package`; emp
 
 La primera descarga requiere conexión a Maven Central, npm y al registro de imágenes. La compilación no requiere que haya una base de datos en ejecución. Las pruebas de integración PostgreSQL se ejecutan explícitamente por separado.
 
-El comando anterior compila `backend`, `frontend` y `backup`, además de `smtp` si está seleccionado. Para preparar también la nueva imagen derivada de PostgreSQL antes de detener una instalación anterior, ejecute `docker compose build --pull db`. `iniciar.sh` construye los servicios que va a arrancar.
+El comando anterior compila `backend` y `frontend`, además de `smtp` si está seleccionado. Para preparar también la nueva imagen derivada de PostgreSQL antes de detener una instalación anterior, ejecute `docker compose build --pull db`. `iniciar.sh` construye los servicios que va a arrancar.
 
 ### Nativa
 
@@ -61,7 +61,7 @@ npm run build
 npm test
 ```
 
-Artefactos: `backend/target/siabuc-helpdesk-1.9.1.jar` y `frontend/dist/helpdesk/browser/`. `npm ci` utiliza el archivo `package-lock.json` entregado. No sustituya `npm ci` por actualizaciones de dependencias durante una instalación reproducible.
+Artefactos: `backend/target/siabuc-helpdesk-1.9.2.jar` y `frontend/dist/helpdesk/browser/`. `npm ci` utiliza el archivo `package-lock.json` entregado. No sustituya `npm ci` por actualizaciones de dependencias durante una instalación reproducible.
 
 `mvn package` compila también las clases de prueba y ejecuta pruebas unitarias si existen. Los archivos `*IT.java` se ejecutan únicamente con el perfil `postgres-it`. Una compilación satisfactoria no significa por sí sola que se ejecutaron esas pruebas de integración.
 
@@ -116,7 +116,7 @@ from scripts.manage import ROOT, config
 env = os.environ.copy()
 env.update(config())
 env.update(DB_HOST="127.0.0.1", SERVER_ADDRESS="127.0.0.1")
-subprocess.run(["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.1.jar")], env=env, check=True)
+subprocess.run(["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.2.jar")], env=env, check=True)
 PY
 ```
 
@@ -166,7 +166,7 @@ Nunca apunte el perfil `postgres-it` a una base de datos operativa. Utilice una 
 
    Si la base ya existe de una ejecución anterior de esta misma suite, use otro nombre de prueba o ejecute únicamente el paso Maven conservando `DB_NAME=siabuc_helpdesk_test` y su administrador `testadmin`. No reutilice una base inicializada previamente por la aplicación normal.
 
-3. Revise `backend/target/failsafe-reports/`. Los resultados efectivamente obtenidos al preparar esta entrega están en [VALIDACION.md](VALIDACION.md).
+3. Revise `backend/target/failsafe-reports/`. Consulta los resultados de la solicitud de cambios actual. [VALIDACION.md](VALIDACION.md) conserva evidencia histórica de entregas anteriores.
 
 ## Persistencia y mantenimiento de credenciales
 
@@ -185,100 +185,6 @@ La opción `--password-bd` no sustituye el paso de PostgreSQL: si cambia sólo `
 
 Para restablecer una contraseña de usuario del helpdesk, utilice otra cuenta administradora y edite ese usuario. Cambiar `.env` no restablece una cuenta ya creada. Mantenga más de un administrador autorizado si necesita recuperación operativa.
 
-## Respaldo
+## Alcance de esta adaptación
 
-Desde 1.6, el servicio Docker `backup` ofrece calendario, retención e historial. El calendario comienza **desactivado** en una instalación nueva o al aplicar V16 por primera vez; las actualizaciones posteriores y las restauraciones conservan su configuración guardada. La sección **Respaldos** permite activarlo o desactivarlo expresamente. La carpeta se define con `BACKUP_DIRECTORY`; los scripts crean el destino si falta y verifican escritura desde Docker. Ante acceso denegado en Linux, ajustan únicamente la carpeta al UID/GID configurado, sin modificar los archivos contenidos, y vuelven a comprobar antes de iniciar servicios. Consulte también [la revisión de arranque](VERSION-1.8.4.md). Consulte [Respaldos automáticos](RESPALDOS-AUTOMATICOS.md) para Linux/Windows, permisos y prueba de recuperación aislada. Los siguientes scripts manuales siguen funcionando con el calendario apagado.
-
-Consulte también la [guía completa de respaldo y restauración](RESPALDO-RESTAURACION.md), con los pasos en orden, parámetros, ejemplos y solución de errores.
-
-```bash
-./respaldar.sh
-```
-
-Sin argumentos se crea `backups/siabuc-FECHA.dump` dentro del proyecto. Para elegir un archivo nuevo en una ubicación concreta, utilice `--nombre-respaldo`:
-
-```bash
-./respaldar.sh --nombre-respaldo backups/mi-respaldo.dump
-```
-
-Puede indicar una ruta absoluta o un nombre con espacios:
-
-```bash
-./respaldar.sh --nombre-respaldo '/ruta/segura/respaldo soporte.dump'
-```
-
-El parámetro es un nombre de archivo o ruta literal; no se agrega una extensión automáticamente. Se recomienda `.dump`. Una ruta relativa parte de la carpeta desde la que ejecuta el comando: `mi-respaldo.dump` se guarda allí y `backups/mi-respaldo.dump` en su subcarpeta `backups`. Se crean los directorios de destino necesarios. La forma anterior `./respaldar.sh /ruta/segura/mi-respaldo.dump` sigue disponible. No combine argumento directo y `--nombre-respaldo`; los nombres vacíos se rechazan. Use `./respaldar.sh --help` para consultar la sintaxis.
-
-El script utiliza `pg_dump --format=custom --no-owner` del contenedor, que toma una instantánea consistente de la base sin detener el servicio. Conserva un archivo `.dump` con permisos `600` y un `.dump.sha256`. No sobreescribe un archivo existente. Guarde ambos fuera del equipo para protegerse frente a pérdida del disco.
-
-La copia contiene instituciones, cuentas con hashes de contraseña, casos, atenciones, pagos, asignaciones, cola de notificaciones, migraciones y auditoría; no incluye el volumen de cola `smtp_queue` de Postfix, las contraseñas de PostgreSQL/SMTP de `.env`, el código, las imágenes Docker o las sesiones en memoria. Preserve `.env` por separado bajo el procedimiento de secretos de su organización. Los respaldos no están cifrados por el script. Antes de iniciar una copia restaurada, revise `MAIL_ENABLED` y la cola pendiente para evitar reenvíos no previstos.
-
-Este script se conecta al contenedor `db`. Para un PostgreSQL instalado fuera de Docker, use su `pg_dump` nativo con los mismos parámetros y autenticación de su servidor.
-
-## Restauración
-
-1. Detenga cualquier ejecución nativa de Spring y Angular. El script detecta el marcador de `iniciar-dev.sh`, pero no puede detectar todos los procesos lanzados manualmente.
-2. Cree un respaldo del estado actual con `./respaldar.sh`.
-3. Ejecute:
-
-   ```bash
-   ./restaurar.sh --nombre-respaldo backups/mi-respaldo.dump --confirmar-reemplazo
-   ```
-
-4. Inicie la aplicación con `./iniciar.sh` o `./iniciar-dev.sh`.
-5. Acceda con una cuenta incluida en el respaldo y verifique instituciones, casos y saldos.
-
-Sin `--confirmar-reemplazo`, el script se niega a modificar la base. Verifica la suma SHA-256 cuando el archivo complementario está presente; ésta verifica integridad del archivo, no la identidad de su remitente. Restaure sólo copias de su propia instalación o de una fuente administrativa de confianza.
-
-`--nombre-respaldo` debe señalar un respaldo existente, **no** el archivo `.sha256`. Admite nombres entre comillas y rutas absolutas o relativas a la carpeta de ejecución, con las mismas reglas de `respaldar.sh`. También funciona `./restaurar.sh backups/mi-respaldo.dump --confirmar-reemplazo`. Se exige una de esas dos formas de indicar el archivo y se rechaza combinarlas. Consulte `./restaurar.sh --help`.
-
-La recuperación usa `pg_restore --clean --if-exists --single-transaction --exit-on-error` contra la base configurada y omite propietarios/privilegios originales. Detiene los contenedores de aplicación, SMTP y `backup`, y los deja detenidos para revisar el resultado. La copia conserva su configuración de calendario: revise estado y destino antes de reiniciar el worker. Si falla una sentencia, PostgreSQL revierte esa transacción. Una copia debe restaurarse con versiones compatibles de PostgreSQL y del código; esta entrega está configurada para PostgreSQL 17.
-
-## Acceso por red y HTTPS
-
-En Docker normal solamente el servicio web frontend publica puerto en el anfitrión. PostgreSQL (db:5432), Spring Boot (backend:8080) y SMTP (smtp:25) son internos. Nginx enruta /api/ a backend:8080 a través de la red Docker.
-
-Para habilitar únicamente Angular desde la LAN, edite su archivo privado .env (no lo suba a GitHub):
-
-    WEB_BIND_HOST=192.168.1.50
-    FRONTEND_PORT=4200
-    COOKIE_SECURE=false
-
-Sustituya 192.168.1.50 por la IP real del anfitrión Docker. Puede utilizar WEB_BIND_HOST=0.0.0.0 para escuchar en todas las interfaces, pero limite el acceso por firewall a la LAN autorizada y no publique puertos en el router. El navegador accede a http://192.168.1.50:4200 y a http://192.168.1.50:4200/api/health; la IP es solamente un ejemplo, no una prueba real desde otra máquina.
-
-Seguridad y compatibilidad: WEB_BIND_HOST controla solamente frontend. Si no se define, BIND_HOST heredado controla únicamente frontend. Aunque BIND_HOST=0.0.0.0, ni PostgreSQL ni Spring se publican. SERVER_PORT y DB_PORT quedan reservados para desarrollo local; los volúmenes y COMPOSE_PROJECT_NAME permanecen intactos.
-
-Para HTTPS: coloque un proxy TLS con certificado válido delante de http://127.0.0.1:4200, incluyendo las rutas /api/. Mantenga WEB_BIND_HOST=127.0.0.1, redirija HTTP a HTTPS y establezca COOKIE_SECURE=true cuando todos los clientes utilicen HTTPS. La configuración Docker no proporciona certificados. No utilice HTTP LAN para contraseñas en redes no confiables.
-
-El modo `./iniciar-dev.sh` inicia `db` y, sólo si `SMTP_HOST=smtp`, `smtp` con `docker-compose.dev.yml`; ese override publica PostgreSQL y el SMTP seleccionado exclusivamente en `127.0.0.1` para Java local. Si el host es `mailpit`, inicia ese sumidero de pruebas. `./iniciar.sh --solo-bd` publica sólo `db` en `127.0.0.1` para mantenimiento. El despliegue ordinario no utiliza ese override. Para mantenimiento interno use `docker compose exec db` sin exponer su puerto. No utilice `docker compose down -v`.
-
-Valide puertos con docker compose ps y compruebe de forma autorizada el acceso remoto en una computadora distinta antes de declararlo probado. docker compose config expande secretos: no comparta su salida.
-
-## Problemas habituales
-
-| Síntoma | Comprobación y solución |
-| --- | --- |
-| Puerto ocupado | Cambie el puerto correspondiente en `.env`, valide con `./configurar.sh` y reinicie. Todos los puertos publicados deben ser distintos, incluido `SMTP_INTERNAL_PORT`. |
-| Docker no responde | Revise `docker info`, el servicio Docker y los permisos de su usuario. |
-| Fallo al descargar dependencias | Revise conectividad con el registro Docker, npm y Maven Central; vuelva a ejecutar el mismo script. |
-| Spring no conecta a PostgreSQL | Revise puerto, nombre y contraseña; una edición de `.env` no cambia la contraseña de un volumen existente. |
-| No puedo iniciar sesión por HTTP | Para HTTP local use `COOKIE_SECURE=false`. Compruebe la cuenta correcta y la contraseña actual, no necesariamente la inicial de `.env`. |
-| Usuario bloqueado | Revise si la cuenta y su institución están activas. |
-| Error CSRF / 403 | Abra la aplicación desde su URL habitual, permita cookies y vuelva a iniciar sesión; evite mezclar dominios o puertos para el API. |
-| Cambiar una hora muestra saldo distinto al esperado | Los campos de institución son el total histórico asignado, no la recarga adicional ni el disponible. |
-| Un caso no admite atenciones | Debe estar Recibido, En atención o Requiere respuesta del cliente; los casos Resueltos/Cerrados se reabren antes. La institución debe estar activa y el canal conservar saldo para registrar consumo. |
-| Datos aparentemente ausentes | Revise que `COMPOSE_PROJECT_NAME` y el volumen sean los de la instalación anterior. |
-| Migración Flyway falla después de editar SQL | Restaure el archivo de migración original. Añada una nueva migración versionada para futuros cambios. |
-| Restauración fallida | Spring, Angular y Postfix siguen detenidos si ya se inició `pg_restore`. Revise el mensaje y la compatibilidad de la copia; no reinicie hasta decidir si repetir o conservar la base anterior. |
-
-Revise `docker compose logs --tail=100 backend` para el servidor Docker y `.runtime/backend.log` para el nativo. No comparta `.env` ni la salida de comandos que expandan la configuración completa con secretos.
-
-## SMTP integrado
-
-Consulte [SMTP-INTERNO.md](SMTP-INTERNO.md) para variables, relay, DNS y mantenimiento. Postfix es opcional y no publica puerto en Docker ordinario. El override de desarrollo publica `SMTP_INTERNAL_PORT` en `127.0.0.1`, incluso con `BIND_HOST=0.0.0.0`. El respaldo PostgreSQL no reemplaza el respaldo del volumen SMTP. La restauración detiene también Postfix; revise la cola antes de reiniciar.
-
-## Correo y red Docker en 1.8.3
-
-Configure `./configurar.sh --gmail-directo` y reinicie solamente después de revisar mensajes pendientes del antiguo Postfix, respaldar `.env` y validar las credenciales en su entorno. Si `.env` conserva `SMTP_HOST=smtp`, los scripts habilitan el perfil Docker `local-smtp` y mantienen Postfix en la instalación. Los nuevos archivos `.env` empiezan con correo desactivado y valores de Gmail, sin contraseñas. La configuración directa no envía una prueba automáticamente. Lea [VERSION-1.8.2.md](VERSION-1.8.2.md) antes de migrar.
-
-En 1.8.3 todos los servicios usan la red `default` del proyecto; se retiró la red SMTP dedicada y su subred fija. `SMTP_NETWORK_SUBNET`, si aparece en un `.env` heredado, se acepta y se ignora. Con comandos Compose directos use `--profile local-smtp` al operar Postfix; `SMTP_HOST=smtp` por sí solo no activa perfiles fuera de los scripts del proyecto.
+El sistema ya no incluye copia ni restauración de datos. El historial anterior permanece intacto. Consulta [Alcance y actualización](ALCANCE-ACTUAL.md) para retirar el contenedor antiguo antes del arranque.

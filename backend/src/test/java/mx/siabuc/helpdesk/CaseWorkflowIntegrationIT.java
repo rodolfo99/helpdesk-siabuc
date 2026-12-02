@@ -75,7 +75,7 @@ class CaseWorkflowIntegrationIT extends ApiIntegrationSupport {
         state(id,"RESOLVED");
         addEntry(admin,id,"No debe consumir", "EMAIL",1,false,409);
         addEntry(client,id,"No debe reabrir implícitamente",null,0,false,409);
-        assertStatus(admin.post("/cases/"+id+"/timer/start",Map.of()),409);
+        assertStatus(admin.post("/cases/"+id+"/timer/start",Map.of()),403);
         assertStatus(admin.post("/cases/"+id+"/status",Map.of("status","IN_PROGRESS","reason","Más trabajo")),409);
         assertThat(stored(id)).isEqualTo("RESOLVED");
         state(id,"CLOSED");
@@ -101,46 +101,14 @@ class CaseWorkflowIntegrationIT extends ApiIntegrationSupport {
         assertThat(success(admin.get("/cases/"+id+"/profile")).path("sla").path("resolutionState").asText()).isEqualTo("PENDING");
     }
 
-    @Test void waitingAndResolutionPauseRunningTimeWithoutChargingOrLosingIt() throws Exception {
-        long inst=institution(20,0),id=supportCase(inst,"EMAIL");
-        String username=unique("timer183");
-        success(admin.post("/users",Map.of("username",username,"displayName","Técnico 183","role","TECH","password",PASSWORD,"active",true)));
-        Client tech=login(username,PASSWORD);
-        long timer=success(tech.post("/cases/"+id+"/timer/start",Map.of())).path("id").asLong();
-        try {
-            db.update("UPDATE work_timers SET segment_started_at=NOW()-INTERVAL '90 seconds' WHERE id=?",timer);
-            state(id,"WAITING_CLIENT");
-            JsonNode paused=success(tech.get("/cases/"+id+"/timer"));
-            assertThat(paused.path("status").asText()).isEqualTo("PAUSED");
-            assertThat(paused.path("elapsedSeconds").asLong()).isGreaterThanOrEqualTo(90);
-            assertStatus(tech.post("/timers/"+timer+"/resume",Map.of()),409);
-            state(id,"IN_PROGRESS");success(tech.post("/timers/"+timer+"/resume",Map.of()));
-            state(id,"RESOLVED");assertThat(success(tech.get("/cases/"+id+"/timer")).path("status").asText()).isEqualTo("PAUSED");
-            success(tech.post("/timers/"+timer+"/finish",Map.of()));
-            assertStatus(tech.post("/timers/"+timer+"/commit",Map.of("minutes",2,"channel","EMAIL","description","Tiempo conservado","internal",false,"adjustmentReason","Prueba")),409);
-            state(id,"IN_PROGRESS");
-            success(tech.post("/timers/"+timer+"/commit",Map.of("minutes",2,"channel","EMAIL","description","Tiempo conservado","internal",false,"adjustmentReason","Prueba")));
-            assertBalance(inst,2,18,0,0);
-        } finally {
-            String status=db.queryForObject("SELECT status FROM work_timers WHERE id=?",String.class,timer);
-            if(!status.equals("COMMITTED"))success(tech.post("/timers/"+timer+"/cancel",Map.of()));
-        }
-    }
-
-    @Test void newStatesAreVisibleInSavedViewsReportsAndNotifications() throws Exception {
+    @Test void newStatesAreVisibleInSavedViewsAndNotifications() throws Exception {
         long inst=institution(30,0),id=supportCase(inst,"EMAIL");
         state(id,"WAITING_CLIENT");
         JsonNode view=success(admin.post("/saved-views",Map.of("name",unique("Espera"),"filters",Map.of("status","WAITING_CLIENT"))));
         assertThat(view.path("filters").path("status").asText()).isEqualTo("WAITING_CLIENT");
         assertThat(db.queryForList("SELECT body FROM notification_outbox WHERE case_id=?",String.class,id).toString()).contains("Estado: Requiere respuesta del cliente");
         state(id,"RESOLVED");
-        LocalDate today=LocalDate.now(ZoneId.of("America/Mexico_City"));
-        JsonNode report=success(admin.get("/reports/support?institutionId="+inst+"&from="+today+"&to="+today));
-        assertThat(report.at("/totals/openCases").asLong()).isZero();
-        assertThat(report.at("/totals/resolvedCases").asLong()).isEqualTo(1);
-        assertThat(report.at("/totals/closedCases").asLong()).isZero();
-        assertThat(ReportExporter.status("WAITING_CLIENT")).isEqualTo("Requiere respuesta del cliente");
-        assertThat(ReportExporter.status("RESOLVED")).isEqualTo("Resuelto");
+        assertThat(stored(id)).isEqualTo("RESOLVED");
         assertBalance(inst,0,30,0,0);
     }
 }

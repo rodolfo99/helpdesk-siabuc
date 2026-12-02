@@ -58,36 +58,39 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.csrfTokenRepository(csrfRepository).csrfTokenRequestHandler(new SpaCsrfHandler()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/csrf", "/api/auth/login", "/api/health", "/error").permitAll()
+                // Retired modules are denied for every role, including direct legacy URLs.
+                .requestMatchers("/api/payments", "/api/payments/**", "/api/payment-attachments/**",
+                    "/api/payment-requests", "/api/payment-requests/**",
+                    "/api/client-finance", "/api/client-finance/**",
+                    "/api/client-finance-access", "/api/client-finance-access/**",
+                    "/api/installments", "/api/installments/**", "/api/reconciliation", "/api/reconciliation/**",
+                    "/api/statements", "/api/statements/**", "/api/reports", "/api/reports/**",
+                    "/api/satisfaction", "/api/satisfaction/**", "/api/backups", "/api/backups/**",
+                    "/api/timers", "/api/timers/**", "/api/cases/*/timer", "/api/cases/*/timer/**",
+                    "/api/cases/*/satisfaction", "/api/cases/*/satisfaction/**").denyAll()
                 .requestMatchers("/api/auth/recovery/**").denyAll()
                 .requestMatchers("/api/auth/client-login-settings", "/api/auth/client-login-locks",
                     "/api/auth/client-login-locks/**").hasRole("ADMIN")
                 .requestMatchers("/api/users", "/api/users/**", "/api/audit", "/api/notifications", "/api/notifications/**").hasRole("ADMIN")
-                .requestMatchers("/api/client-finance-access", "/api/client-finance-access/**", "/api/backups/**", "/api/satisfaction/reports", "/api/satisfaction/reports.csv", "/api/satisfaction/options").hasRole("ADMIN")
-                .requestMatchers("/api/client-finance", "/api/client-finance/**").hasRole("USER")
                 .requestMatchers("/api/client-portal/**").hasRole("USER")
-                .requestMatchers("/api/quotes", "/api/quotes/**", "/api/renewals", "/api/renewals/**", "/api/payment-requests", "/api/payment-requests/**").hasAnyRole("ADMIN", "BILLING")
+                .requestMatchers("/api/quotes", "/api/quotes/**", "/api/renewals", "/api/renewals/**").hasAnyRole("ADMIN", "BILLING")
                 .requestMatchers("/api/knowledge", "/api/knowledge/**").hasAnyRole("ADMIN", "TECH", "USER")
                 .requestMatchers("/api/official-resources", "/api/official-resources/**").hasAnyRole("ADMIN", "TECH", "USER")
-                .requestMatchers("/api/satisfaction/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/api/support-staff", "/api/timers/**").hasAnyRole("ADMIN", "TECH")
+                .requestMatchers("/api/support-staff").hasAnyRole("ADMIN", "TECH")
                 .requestMatchers("/api/saved-views", "/api/saved-views/**").hasAnyRole("ADMIN", "TECH", "USER")
                 .requestMatchers("/api/reply-templates", "/api/reply-templates/**", "/api/incidents", "/api/incidents/**").hasAnyRole("ADMIN", "TECH")
                 .requestMatchers(HttpMethod.GET, "/api/sla-alerts/settings").hasAnyRole("ADMIN", "TECH")
                 .requestMatchers("/api/sla-alerts/**").hasRole("ADMIN")
-                .requestMatchers("/api/support-packages", "/api/support-packages/**", "/api/installments", "/api/installments/**", "/api/reconciliation", "/api/reconciliation/**", "/api/statements", "/api/statements/**").hasAnyRole("ADMIN", "BILLING")
-                .requestMatchers("/api/policies", "/api/policies/**", "/api/reports/billing", "/api/reports/billing.xlsx", "/api/reports/billing.pdf").hasAnyRole("ADMIN", "BILLING")
-                .requestMatchers("/api/payments/*/attachments", "/api/payment-attachments/**", "/api/payments/*/receipt.pdf").hasAnyRole("ADMIN", "BILLING")
+                .requestMatchers("/api/support-packages", "/api/support-packages/**").hasAnyRole("ADMIN", "BILLING")
+                .requestMatchers("/api/policies", "/api/policies/**").hasAnyRole("ADMIN", "BILLING")
                 .requestMatchers("/api/license-support-defaults").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/licenses").authenticated()
                 .requestMatchers("/api/licenses", "/api/licenses/**").hasRole("ADMIN")
-                .requestMatchers("/api/reports/**", "/api/support-settings", "/api/balance-alert-settings", "/api/balance-alert-settings/**").hasRole("ADMIN")
+                .requestMatchers("/api/support-settings", "/api/balance-alert-settings", "/api/balance-alert-settings/**").hasRole("ADMIN")
                 .requestMatchers("/api/attachments/**", "/api/remote-sessions/**", "/api/case-profiles").hasAnyRole("ADMIN", "TECH", "USER")
                 .requestMatchers("/api/cases", "/api/cases/**").hasAnyRole("ADMIN", "TECH", "USER")
                 .requestMatchers(HttpMethod.GET, "/api/institutions").authenticated()
                 .requestMatchers("/api/institutions", "/api/institutions/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/payments").hasAnyRole("ADMIN", "BILLING")
-                .requestMatchers(HttpMethod.POST, "/api/payments").hasAnyRole("ADMIN", "BILLING")
-                .requestMatchers("/api/payments/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
             .formLogin(form -> form.loginProcessingUrl("/api/auth/login")

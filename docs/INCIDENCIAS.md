@@ -46,7 +46,7 @@ Cada creación, modificación, avance, publicación, retiro de publicación, ví
 
 Las modificaciones, avances y publicaciones requieren la revisión vigente. Si otra persona guardó un cambio, se rechaza la versión anterior para no sobrescribirla; recargue la incidencia y revise antes de volver a guardar.
 
-| Acción | Administración | Técnico | Cobranza | Cliente |
+| Acción | Administración | Técnico | Comercialización | Cliente |
 |---|---|---|---|---|
 | Crear, editar, registrar avances y publicar | Sí | Sí | No | No |
 | Vincular/retirar casos de instituciones activas | Sí | Sí | No | No |
@@ -73,6 +73,6 @@ Rutas de Administración/Técnico:
 - `POST /api/cases/{id}/incidents`: `{incidentId}`.
 - `DELETE /api/cases/{id}/incidents/{incidentId}`.
 
-Lectura por caso: `GET /api/cases/{id}/incidents`. Administración/Técnico reciben vínculos internos; Cliente recibe exclusivamente la lista pública reducida tras comprobar su institución. Cobranza no accede a este módulo.
+Lectura por caso: `GET /api/cases/{id}/incidents`. Administración/Técnico reciben vínculos internos; Cliente recibe exclusivamente la lista pública reducida tras comprobar su institución. Comercialización no accede a este módulo.
 
 `IncidentIntegrationIT` cubre permisos, aislamiento institucional, publicación explícita, conservación de la copia pública, concurrencia por revisión, vínculos idempotentes, auditoría, validación, CSRF y ausencia de efectos en pagos, minutos, entradas y correos. La ejecución y sus resultados se registran en [VALIDACION.md](VALIDACION.md); la existencia del archivo de pruebas por sí sola no afirma que hayan pasado.

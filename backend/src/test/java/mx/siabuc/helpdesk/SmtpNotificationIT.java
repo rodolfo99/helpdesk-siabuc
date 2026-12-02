@@ -119,18 +119,6 @@ class SmtpNotificationIT extends ApiIntegrationSupport {
     }
 
     @Test
-    void actualSmtpPaymentContainsAmountsMinutesAndBothSeparateRecipients() throws Exception {
-        long institution = institution(20, 20);
-        long payment = success(admin.post("/payments", PaymentIntegrationIT.paymentPayload(institution, 15, 25))).path("id").asLong();
-        drainReady();
-        List<Delivered> payments = decoded().stream().filter(m -> m.body().contains("Pago: #" + payment + "\n")).toList();
-        assertThat(payments).hasSize(2);
-        assertThat(payments.stream().map(Delivered::to).toList()).containsExactlyInAnyOrder("contacto@example.test", "testadmin@example.test");
-        for (Delivered mail : payments) assertThat(mail.body()).contains("250.00 MXN", "Minutos de correo: 15", "Minutos de escritorio remoto: 25");
-        assertThat(db.queryForList("SELECT status FROM notification_outbox WHERE payment_id=?", String.class, payment)).containsOnly("SENT");
-    }
-
-    @Test
     void actualJavaMailPreservesIpv4DomainLiteralInSmtpEnvelopeAndMimeSender() throws Exception {
         String fromAddress = "soporte@[192.168.1.50]";
         dispatcher = localDispatcher(fromAddress);

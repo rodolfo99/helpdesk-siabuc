@@ -57,11 +57,6 @@ public class ApiController {
     @PostMapping("/cases/{id}/entries") public CaseDetail entry(@PathVariable long id, @RequestBody EntryInput input) { return service.addEntry(id, input); }
     @PostMapping("/cases/{id}/entries/{entryId}/void") public CaseDetail voidEntry(@PathVariable long id, @PathVariable long entryId, @RequestBody VoidInput input) { return service.voidEntry(id, entryId, input); }
     @GetMapping("/audit") public List<Audit> audit() { return service.audit(); }
-    @GetMapping("/payments") public List<Payment> payments() { return service.payments(); }
-    @PostMapping("/payments") @ResponseStatus(HttpStatus.CREATED)
-    public Payment createPayment(@RequestBody PaymentInput input) { return service.createPayment(input); }
-    @PostMapping("/payments/{id}/void")
-    public Payment voidPayment(@PathVariable long id, @RequestBody VoidInput input) { return service.voidPayment(id, input); }
     private <T> T convert(JsonNode input, Class<T> type) {
         if (input == null || !input.isObject()) throw ApiException.bad("La solicitud debe ser un objeto JSON.");
         try { return json.convertValue(input, type); }

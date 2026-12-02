@@ -27,7 +27,7 @@ Dentro del caso, **Ficha técnica y plazos de atención** permite consultar y gu
 
 Evite copiar contraseñas, claves o datos innecesarios en la ficha. Las capturas y archivos se agregan mediante el apartado de adjuntos, descrito en su guía correspondiente.
 
-Administración, Técnicos y usuarios de la institución propietaria pueden modificar la ficha de un caso activo (Recibido, En atención o Requiere respuesta del cliente). Un caso Resuelto o Cerrado debe reabrirse antes de modificarla; una institución dada de baja no puede recibir cambios de ficha. Cobranza no tiene acceso a las fichas ni a los casos de soporte. Los cambios quedan registrados en auditoría administrativa.
+Administración, Técnicos y usuarios de la institución propietaria pueden modificar la ficha de un caso activo (Recibido, En atención o Requiere respuesta del cliente). Un caso Resuelto o Cerrado debe reabrirse antes de modificarla; una institución dada de baja no puede recibir cambios de ficha. Comercialización no tiene acceso a las fichas ni a los casos de soporte. Los cambios quedan registrados en auditoría administrativa.
 
 El listado de casos permite filtrar por categoría y prioridad, además de los filtros de institución, responsable y estado.
 

@@ -8,7 +8,7 @@ interface BalanceAlertSetting { institutionId:number; institutionName:string; em
 @if(error()){<div class="notice error" role="alert">{{error()}}</div>}@if(success()){<div class="notice success" role="status">{{success()}}</div>}
 @if(api.user()?.role==='ADMIN'){
   <section class="panel">
-    <div class="panel-heading"><div><h2>Umbrales por institución</h2><p>Los avisos aparecen en la campana de administrativos, cobranza y usuarios de esa institución, aunque el correo esté pausado.</p></div></div>
+    <div class="panel-heading"><div><h2>Umbrales por institución</h2><p>Los avisos aparecen en la campana de administrativos, comercialización y usuarios de esa institución, aunque el correo esté pausado.</p></div></div>
     <div class="settings-body">
     @if(busy()&&!settings().length){<p role="status">Cargando configuración…</p>}
     @else if(!settings().length){<p>No hay instituciones activas. Registra una institución para configurar sus avisos.</p>}

@@ -37,7 +37,8 @@ def package(output: Path, windows: bool = False) -> Path:
         files.append((name, path.read_bytes()))
     required = {'VERSION', 'docs/VERSION-1.9.1.md', 'frontend/src/app/case-status.ts',
                 'backend/src/main/resources/db/migration/V27__license_support_balances.sql',
-                'scripts/manage.py', 'tests/ops/backup_permissions_smoke.py',
+                'scripts/manage.py', 'docs/ALCANCE-ACTUAL.md',
+                'backend/src/main/resources/db/migration/V32__retire_optional_modules.sql',
                 'docs/ACCESOS-ADRIANA.md',
                 'backend/src/main/resources/db/migration/V28__client_guide_completed.sql',
                 'backend/src/main/resources/db/migration/V29__client_case_reads.sql',
@@ -45,7 +46,7 @@ def package(output: Path, windows: bool = False) -> Path:
                 'backend/src/main/resources/db/migration/V31__client_login_lockout.sql'}
     required.update({'LEEME-WINDOWS.md', 'docs/WINDOWS.md', 'configurar-gmail.py'})
     launchers = ('configurar', 'configurar-gmail', 'compilar', 'iniciar',
-                 'iniciar-dev', 'detener', 'respaldar', 'restaurar')
+                 'iniciar-dev', 'detener')
     required.update(name + '.bat' for name in launchers)
     if not windows:
         required.update(name + '.sh' for name in launchers)

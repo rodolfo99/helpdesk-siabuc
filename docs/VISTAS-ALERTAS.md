@@ -20,7 +20,7 @@ Ejemplos para Administración y técnicos:
 
 **Pendientes de resolver** agrupa Recibido, En atención y Requiere respuesta del cliente. También puede guardar un estado concreto, Resuelto, Cerrado o Todos. Al actualizar a 1.8.3, las vistas antiguas con `status: "OPEN"` se convierten al grupo `active`, conservando la intención de mostrar todo el trabajo pendiente. Una vista nueva con `OPEN` selecciona únicamente **Recibido**.
 
-Cada cuenta puede guardar hasta 50 vistas con nombres distintos (sin distinguir mayúsculas). Son personales: ni siquiera Administración puede leer o editar las vistas de otra cuenta mediante esta API. Los clientes conservan su acceso limitado a la institución asignada; no pueden guardar una institución ajena ni el filtro de asignación reservado al personal. Cobranza no accede al módulo de vistas técnicas.
+Cada cuenta puede guardar hasta 50 vistas con nombres distintos (sin distinguir mayúsculas). Son personales: ni siquiera Administración puede leer o editar las vistas de otra cuenta mediante esta API. Los clientes conservan su acceso limitado a la institución asignada; no pueden guardar una institución ajena ni el filtro de asignación reservado al personal. Comercialización no accede al módulo de vistas técnicas.
 
 Una vista guarda filtros, nunca SQL ni permisos. Los nombres no admiten más de 100 caracteres y la búsqueda admite hasta 300. Se rechazan claves y valores desconocidos. Si cambia la institución o el rol de una cuenta, las vistas incompatibles se omiten del listado y no pueden aplicarse. Guardar una revisión desactualizada devuelve conflicto para evitar sobrescribir cambios de otra sesión.
 
@@ -40,7 +40,7 @@ Destinatarios:
 
 - Administración: todos los casos.
 - Técnico: casos asignados a su cuenta y casos todavía sin responsable.
-- Cliente y Cobranza: no reciben estos avisos técnicos internos.
+- Cliente y Comercialización: no reciben estos avisos técnicos internos.
 
 La campana conserva un aviso por **caso, objetivo, fecha de vencimiento y destinatario**. Leerlo, revisar manualmente o reiniciar el servidor no lo duplica. Una nueva fecha objetivo (por cambio de prioridad o reapertura) puede producir un nuevo aviso. Un nuevo responsable recibe su propio aviso si todavía no lo había recibido para esa fecha. Los avisos ya emitidos son históricos: para conocer el estado actual, abra el caso.
 

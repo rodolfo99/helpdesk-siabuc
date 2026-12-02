@@ -112,6 +112,7 @@ public class NotificationDispatcher {
             List<Claim> rows = db.query("""
                 SELECT id,recipient,subject,body,attempts FROM notification_outbox
                 WHERE status='PENDING' AND attempts<? AND available_at<=NOW() AND id>?
+                  AND payment_id IS NULL AND event_type NOT IN ('CREATE_PAYMENT','VOID_PAYMENT')
                 ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
                 """, (r, n) -> new Claim(r.getLong("id"), r.getString("recipient"), r.getString("subject"),
                     r.getString("body"), r.getInt("attempts") + 1, UUID.randomUUID()), config.maxAttempts, settings.suppressedThroughId());

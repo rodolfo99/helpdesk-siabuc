@@ -3,8 +3,6 @@ package mx.siabuc.helpdesk;
 import static mx.siabuc.helpdesk.Models.*;
 
 import java.nio.charset.StandardCharsets;
-import java.math.BigDecimal;
-import java.util.UUID;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,18 +22,17 @@ public class HelpdeskService {
     private final NotificationService notifications;
     private final CaseProfileService profiles;
     private final PortalEventService portalEvents;
-    private final PolicyService policies;
     private final LicenseService licenses;
     private final String bootstrapUsername;
     private final String bootstrapPassword;
     private final String bootstrapEmail;
     public HelpdeskService(JdbcTemplate db, PasswordEncoder passwords, NotificationService notifications,
-            CaseProfileService profiles, PortalEventService portalEvents, PolicyService policies, LicenseService licenses,
+            CaseProfileService profiles, PortalEventService portalEvents, LicenseService licenses,
             @Value("${app.admin-username}") String bootstrapUsername,
             @Value("${app.admin-password}") String bootstrapPassword,
             @Value("${app.admin-email:}") String bootstrapEmail) {
         this.db = db; this.passwords = passwords; this.notifications = notifications;
-        this.profiles = profiles; this.portalEvents = portalEvents; this.policies = policies; this.licenses = licenses;
+        this.profiles = profiles; this.portalEvents = portalEvents; this.licenses = licenses;
         this.bootstrapUsername = bootstrapUsername; this.bootstrapPassword = bootstrapPassword;
         this.bootstrapEmail = bootstrapEmail;
     }
@@ -61,19 +58,6 @@ public class HelpdeskService {
         r.getString("description"), r.getString("channel") == null ? null : Channel.valueOf(r.getString("channel")),
         r.getLong("minutes"), r.getBoolean("internal"), r.getString("creator"), r.getTimestamp("created_at").toInstant(),
         r.getBoolean("voided"), r.getString("void_reason"));
-    static final String PAYMENT_SELECT = """
-        SELECT p.*,i.name AS institution_name,u.username AS creator,v.username AS voider,s.folio AS policy_folio
-        FROM payments p JOIN institutions i ON i.id=p.institution_id JOIN app_users u ON u.id=p.created_by
-        LEFT JOIN app_users v ON v.id=p.voided_by LEFT JOIN support_policies s ON s.id=p.policy_id
-        """;
-    static final RowMapper<Payment> PAYMENT = (r, n) -> new Payment(r.getLong("id"), r.getString("request_id"),
-        r.getLong("institution_id"), r.getString("institution_name"), r.getString("reference"), r.getBigDecimal("amount"),
-        r.getString("currency"), r.getDate("paid_on").toLocalDate(), PaymentMethod.valueOf(r.getString("method")),
-        r.getLong("email_minutes"), r.getLong("remote_minutes"), r.getString("notes"), r.getString("creator"),
-        r.getTimestamp("created_at").toInstant(), r.getBoolean("voided"), r.getString("void_reason"), r.getString("voider"),
-        r.getTimestamp("voided_at") == null ? null : r.getTimestamp("voided_at").toInstant(),
-        r.getObject("policy_id", Long.class), r.getString("policy_folio"));
-
     @Transactional
     public void bootstrapAdmin() {
         accountLock();
@@ -345,17 +329,6 @@ public class HelpdeskService {
         long id = current.id();
         db.update("UPDATE support_cases SET status=?,updated_at=NOW() WHERE id=?", next.name(), id);
         profiles.recordStatus(id, current.status(), next);
-        if (!next.canRunTimer()) {
-            // Stop every running segment, retaining measured time and the explicit confirmation step.
-            List<Long> paused = db.queryForList("""
-                UPDATE work_timers SET status='PAUSED',
-                  elapsed_millis=elapsed_millis+GREATEST(0,FLOOR(EXTRACT(EPOCH FROM (NOW()-segment_started_at))*1000)::BIGINT),
-                  segment_started_at=NULL,updated_at=NOW()
-                WHERE case_id=? AND status='RUNNING' RETURNING id
-                """, Long.class, id);
-            for (long timer : paused)
-                audit(actor.username(), "TIMER_PAUSED", "TIMER", timer, "Cambio de estado del caso #" + id + " a " + next.label());
-        }
         String description = (!current.status().active() && next.active() ? "Caso reabierto: "
             : next == CaseStatus.CLOSED ? "Caso cerrado: " : "Cambio de estado: ")
             + current.status().label() + " → " + next.label() + ". " + reason;
@@ -412,106 +385,6 @@ public class HelpdeskService {
     private void validateCase(String title, String description, Channel channel) {
         required(title, "Título", 220); required(description, "Descripción", 10000);
         if (channel == null) throw ApiException.bad("Indique el canal de atención.");
-    }
-
-    public List<Payment> payments() {
-        billingActor(); return db.query(PAYMENT_SELECT + " ORDER BY p.id DESC", PAYMENT);
-    }
-    @Transactional
-    public Payment createPayment(PaymentInput input) {
-        User actor = billingActor(); UUID requestId = validatePayment(input);
-        // Idempotence and accounting share the institution lock with support consumption,
-        // administrative adjustments and payment cancellation.
-        Institution institution = institution(input.institutionId(), true);
-        List<Payment> existing = db.query(PAYMENT_SELECT + " WHERE p.request_id=?", PAYMENT, requestId);
-        if (!existing.isEmpty()) {
-            Payment previous = existing.get(0);
-            if (!samePayment(previous, input)) throw ApiException.conflict("Este identificador de solicitud ya se usó con datos diferentes.");
-            return previous;
-        }
-        requireActive(institution);
-        if (!"MXN".equals(input.currency())) throw ApiException.bad("Los nuevos pagos y acreditaciones se registran en pesos mexicanos (MXN). Los registros históricos conservan su moneda.");
-        policies.validateInstallment(input);
-        if (institution.emailAllocatedMinutes() > MAX_MINUTES - input.emailMinutes()
-                || institution.remoteAllocatedMinutes() > MAX_MINUTES - input.remoteMinutes())
-            throw ApiException.conflict("La acreditación excede el máximo permitido de minutos asignados.");
-        if (db.queryForObject("SELECT COUNT(*) FROM payments WHERE institution_id=? AND LOWER(BTRIM(reference))=LOWER(?)",
-                Long.class, institution.id(), clean(input.reference())) > 0)
-            throw ApiException.conflict("La referencia de pago ya existe para esta institución, incluso si fue anulada.");
-        Long id = db.queryForObject("""
-            INSERT INTO payments(request_id,institution_id,reference,amount,currency,paid_on,method,email_minutes,remote_minutes,notes,created_by,policy_id)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id
-            """, Long.class, requestId, institution.id(), clean(input.reference()), input.amount(), input.currency(),
-            java.sql.Date.valueOf(input.paidOn()), input.method().name(), input.emailMinutes(), input.remoteMinutes(), clean(input.notes()), actor.id(), input.policyId());
-        db.update("UPDATE institutions SET email_allocated_minutes=email_allocated_minutes+?,remote_allocated_minutes=remote_allocated_minutes+?,updated_at=NOW() WHERE id=?",
-            input.emailMinutes(), input.remoteMinutes(), institution.id());
-        portalEvents.checkBalance(institution.id());
-        audit(actor.username(), "CREATE_PAYMENT", "PAYMENT", id, "Institución=" + institution.id() + "; referencia=" + clean(input.reference())
-            + "; importe=" + input.amount().toPlainString() + " " + input.currency() + "; correo=" + input.emailMinutes() + "; remoto=" + input.remoteMinutes());
-        Payment recorded = payment(id);
-        licenses.payment(recorded, actor, false, "Pago " + recorded.reference());
-        policies.paymentEvent(recorded, actor, false, null);
-        String movement = input.amount().signum() == 0 ? "Acreditación de minutos de una póliza previamente liquidada. "
-            : input.emailMinutes() == 0 && input.remoteMinutes() == 0 ? "Abono recibido sin nueva acreditación de minutos. " : "Pago recibido y minutos acreditados. ";
-        notifications.paymentEvent(id, "CREATE_PAYMENT", movement + clean(input.notes()), actor.username());
-        return recorded;
-    }
-    @Transactional
-    public Payment voidPayment(long id, VoidInput input) {
-        User actor = admin(); required(input.reason(), "Motivo de anulación", 10000);
-        Payment initial = payment(id);
-        Institution institution = institution(initial.institutionId(), true);
-        if (initial.policyId() != null) policies.lockForAccounting(initial.policyId(), institution.id());
-        db.queryForObject("SELECT id FROM payments WHERE id=? FOR UPDATE", Long.class, id);
-        Payment payment = payment(id);
-        if (payment.voided()) throw ApiException.conflict("Este pago ya fue anulado.");
-        policies.validatePaymentVoid(payment);
-        Long licenseId = licenses.policyLicense(payment.policyId());
-        licenses.requireBalance(institution, licenseId, Channel.EMAIL, payment.emailMinutes());
-        licenses.requireBalance(institution, licenseId, Channel.REMOTE, payment.remoteMinutes());
-        if (institution.emailRemainingMinutes() < payment.emailMinutes() || institution.remoteRemainingMinutes() < payment.remoteMinutes())
-            throw ApiException.conflict("No quedan suficientes minutos disponibles en ambos canales para retirar toda la acreditación del pago.");
-        db.update("UPDATE institutions SET email_allocated_minutes=email_allocated_minutes-?,remote_allocated_minutes=remote_allocated_minutes-?,updated_at=NOW() WHERE id=?",
-            payment.emailMinutes(), payment.remoteMinutes(), institution.id());
-        portalEvents.checkBalance(institution.id());
-        db.update("UPDATE payments SET voided=TRUE,void_reason=?,voided_by=?,voided_at=NOW() WHERE id=?", clean(input.reason()), actor.id(), id);
-        audit(actor.username(), "VOID_PAYMENT", "PAYMENT", id, "Anulación; correo retirado=" + payment.emailMinutes() + "; remoto retirado="
-            + payment.remoteMinutes() + "; motivo=" + clean(input.reason()));
-        Payment voided = payment(id);
-        licenses.payment(voided, actor, true, clean(input.reason()));
-        policies.paymentEvent(voided, actor, true, input.reason());
-        notifications.paymentEvent(id, "VOID_PAYMENT", "Pago anulado; minutos acreditados retirados. Motivo: " + clean(input.reason()), actor.username());
-        return voided;
-    }
-    private Payment payment(long id) {
-        List<Payment> rows = db.query(PAYMENT_SELECT + " WHERE p.id=?", PAYMENT, id);
-        if (rows.isEmpty()) throw ApiException.missing(); return rows.get(0);
-    }
-    private UUID validatePayment(PaymentInput i) {
-        required(i.requestId(), "Identificador de solicitud", 36);
-        UUID request;
-        try { request = UUID.fromString(i.requestId()); }
-        catch (IllegalArgumentException e) { throw ApiException.bad("El identificador de solicitud debe ser un UUID válido."); }
-        if (!request.toString().equalsIgnoreCase(i.requestId())) throw ApiException.bad("El UUID debe tener su formato completo de 36 caracteres.");
-        if (i.institutionId() == null || i.institutionId() <= 0) throw ApiException.bad("Indique la institución del pago.");
-        required(i.reference(), "Referencia de pago", 100); required(i.notes(), "Descripción del pago", 10000);
-        if (i.policyId() != null && i.policyId() <= 0) throw ApiException.bad("Identificador de póliza inválido.");
-        if (i.amount() == null || i.amount().signum() < 0 || (i.policyId() == null && i.amount().signum() == 0)
-                || i.amount().compareTo(new BigDecimal("999999999.99")) > 0 || i.amount().scale() > 2)
-            throw ApiException.bad("El importe debe ser positivo (cero sólo para acreditar una póliza ya liquidada), no exceder 999999999.99 y tener como máximo dos decimales.");
-        if (i.currency() == null || !i.currency().matches("[A-Z]{3}")) throw ApiException.bad("La moneda debe tener tres letras mayúsculas, por ejemplo MXN.");
-        if (i.paidOn() == null || i.method() == null) throw ApiException.bad("Indique la fecha y el método del pago.");
-        if (i.paidOn().getYear() < 1 || i.paidOn().getYear() > 9999) throw ApiException.bad("La fecha del pago debe tener un año entre 0001 y 9999.");
-        minutes(i.emailMinutes()); minutes(i.remoteMinutes());
-        if (i.emailMinutes() == 0 && i.remoteMinutes() == 0 && (i.policyId() == null || i.amount().signum() == 0))
-            throw ApiException.bad("Indique minutos por acreditar; una póliza también permite un abono monetario positivo sin minutos.");
-        return request;
-    }
-    private boolean samePayment(Payment p, PaymentInput i) {
-        return p.institutionId() == i.institutionId() && p.reference().equals(clean(i.reference()))
-            && p.amount().compareTo(i.amount()) == 0 && p.currency().equals(i.currency()) && p.paidOn().equals(i.paidOn())
-            && p.method() == i.method() && p.emailMinutes() == i.emailMinutes() && p.remoteMinutes() == i.remoteMinutes()
-            && p.notes().equals(clean(i.notes())) && Objects.equals(p.policyId(), i.policyId());
     }
 
     private void validateSupportAssignment(Long id) {

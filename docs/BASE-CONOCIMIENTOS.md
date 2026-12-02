@@ -4,7 +4,7 @@ Disponible desde la versión 1.6. Reúne procedimientos de SIABUC en texto plano
 
 ## Accesos
 
-| Función | Administración | Técnico | Cliente institucional | Cobranza |
+| Función | Administración | Técnico | Cliente institucional | Comercialización |
 |---|---|---|---|---|
 | Buscar y consultar artículos publicados | Sí | Desde el caso y por API; véase el límite de pantalla global | Sí, con cuenta e institución activas | No |
 | Consultar borradores, archivados y revisiones editoriales | Sí | No | No | No |

@@ -34,7 +34,7 @@ El [manual detallado 1.8.5](MANUAL-EXTENDIDO-LICENCIAS.md) reúne el procedimien
 
 ## Permisos y API
 
-| Operación | Administración | Técnico | Cliente / Cobranza |
+| Operación | Administración | Técnico | Cliente / Comercialización |
 |---|---|---|---|
 | Consultar plantillas activas y previsualizar | Sí | Sí | No |
 | Insertar texto en borrador de caso | Sí | Sí | No |

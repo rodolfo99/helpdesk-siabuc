@@ -154,26 +154,6 @@ class NotificationOutboxIT extends ApiIntegrationSupport {
     }
 
     @Test
-    void paymentAndVoidQueueBothRecipientsAndDuplicateOrRollbackQueueNothing() throws Exception {
-        long institution = institution(20, 20);
-        Map<String, Object> input = PaymentIntegrationIT.paymentPayload(institution, 15, 25);
-        long payment = success(admin.post("/payments", input)).path("id").asLong();
-        List<String> recipients = db.queryForList("SELECT recipient FROM notification_outbox WHERE payment_id=? AND event_type='CREATE_PAYMENT' ORDER BY recipient", String.class, payment);
-        assertThat(recipients).containsExactlyInAnyOrder("contacto@example.test", "testadmin@example.test");
-        assertStatus(admin.post("/payments", input), 201);
-        assertThat(db.queryForObject("SELECT COUNT(*) FROM notification_outbox WHERE payment_id=?", Long.class, payment)).isEqualTo(2);
-        assertStatus(admin.post("/payments/" + payment + "/void", Map.of("reason", "Corrección contable")), 200);
-        assertThat(db.queryForList("SELECT recipient FROM notification_outbox WHERE payment_id=? AND event_type='VOID_PAYMENT'", String.class, payment))
-                .containsExactlyInAnyOrder("contacto@example.test", "testadmin@example.test");
-        String body = db.queryForObject("SELECT body FROM notification_outbox WHERE payment_id=? AND event_type='CREATE_PAYMENT' LIMIT 1", String.class, payment);
-        assertThat(body).contains("250.00", "MXN", "15", "25", "testadmin", "Pago: #" + payment);
-        long caseId = supportCase(institution, "EMAIL");
-        long before = db.queryForObject("SELECT COUNT(*) FROM notification_outbox WHERE case_id=?", Long.class, caseId);
-        addEntry(admin, caseId, "No se debe enviar este evento rechazado", "EMAIL", 21, false, 409);
-        assertThat(db.queryForObject("SELECT COUNT(*) FROM notification_outbox WHERE case_id=?", Long.class, caseId)).isEqualTo(before);
-    }
-
-    @Test
     void identicalClientAndAdministratorAddressesAreDeduplicatedPerEvent() throws Exception {
         Map<String, Object> input = institutionPayload("Contacto compartido " + UUID.randomUUID(), 50, 50);
         input.put("email", "TESTADMIN@example.test");

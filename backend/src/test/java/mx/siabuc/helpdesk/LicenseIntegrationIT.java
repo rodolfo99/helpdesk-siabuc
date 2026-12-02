@@ -34,12 +34,6 @@ class LicenseIntegrationIT extends ApiIntegrationSupport {
         return Map.of("institutionId",institution,"licenseId",license,"folio",unique("POL-"),"description","Soporte adicional de la licencia",
             "validFrom",LocalDate.now().toString(),"validUntil",LocalDate.now().plusYears(1).toString(),"agreedAmount",100,"emailMinutes",60,"remoteMinutes",30);
     }
-    private Map<String,Object> paymentInput(long institution, long policy) {
-        return Map.ofEntries(Map.entry("institutionId",institution),Map.entry("policyId",policy),Map.entry("requestId",UUID.randomUUID().toString()),
-            Map.entry("reference",unique("TRANSFER-")),Map.entry("amount",100),Map.entry("currency","MXN"),Map.entry("paidOn",LocalDate.now().toString()),
-            Map.entry("method","TRANSFER"),Map.entry("emailMinutes",60),Map.entry("remoteMinutes",30),Map.entry("notes","Pago verificado para ampliar la licencia"));
-    }
-
     @Test void defaultsAreSeparatePersistedAndNeverRewriteExistingLicenses() throws Exception {
         long institution = institution(45,15);
         var firstDefaults = defaults(120,35);
@@ -100,36 +94,6 @@ class LicenseIntegrationIT extends ApiIntegrationSupport {
         assertStatus(admin.put("/institutions/"+institution,input),409);
         assertThat(licenseById(license).path("emailRemainingMinutes").asLong()).isEqualTo(60);
         assertBalance(institution,10,60,0,0);
-    }
-
-    @Test void policyPaymentsCreditAndReverseOnlyTheirLicense() throws Exception {
-        long institution=institution(0,0),revision=defaults(60,30).path("revision").asLong();
-        long first=license(institution,revision).path("id").asLong(),second=license(institution,revision).path("id").asLong();
-        var policyInput=policyInput(institution,first);
-        long policy=success(admin.post("/policies",policyInput)).path("policy").path("id").asLong();
-        var otherLicense=new LinkedHashMap<>(policyInput);otherLicense.put("licenseId",second);
-        assertStatus(admin.put("/policies/"+policy,otherLicense),409);
-        long payment=success(admin.post("/payments",paymentInput(institution,policy))).path("id").asLong();
-        assertThat(licenseById(first).path("emailRemainingMinutes").asLong()).isEqualTo(120);
-        assertThat(licenseById(second).path("emailRemainingMinutes").asLong()).isEqualTo(60);
-        long caseId=licensedCase(institution,first);
-        var after=addEntry(admin,caseId,"Uso de tiempo contratado","EMAIL",80,false,200);
-        assertStatus(admin.post("/payments/"+payment+"/void",Map.of("reason","Debe conservar el saldo de la otra licencia")),409);
-        success(admin.post("/cases/"+caseId+"/entries/"+after.path("entries").get(0).path("id").asLong()+"/void",Map.of("reason","Corrección de consumo")));
-        success(admin.post("/payments/"+payment+"/void",Map.of("reason","Corrección de pago")));
-        assertThat(licenseById(first).path("emailRemainingMinutes").asLong()).isEqualTo(60);
-        assertBalance(institution,0,120,0,60);
-    }
-
-    @Test void failedPaymentRollsBackLicenseInstitutionAndHistoryTogether() throws Exception {
-        long institution=institution(0,0),id=license(institution,defaults(60,30).path("revision").asLong()).path("id").asLong();
-        long policy=success(admin.post("/policies",policyInput(institution,id))).path("policy").path("id").asLong();
-        faultNotifications.forcePaymentFailureFor(institution);
-        try { assertStatus(admin.post("/payments",paymentInput(institution,policy)),409); }
-        finally { faultNotifications.resetPaymentFailure(); }
-        assertBalance(institution,0,60,0,30);
-        assertThat(licenseById(id).path("emailRemainingMinutes").asLong()).isEqualTo(60);
-        assertThat(success(admin.get("/licenses/"+id+"/history")).size()).isEqualTo(1);
     }
 
     @Test void permissionsAndInstitutionIsolationApplyToLicensesAndDefaults() throws Exception {

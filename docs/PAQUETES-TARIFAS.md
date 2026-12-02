@@ -2,7 +2,7 @@
 
 Guía vigente de SIABUC Helpdesk 1.8.5. Consulte el [manual detallado](MANUAL-EXTENDIDO-LICENCIAS.md) para el recorrido completo por rol.
 
-Administración y Cobranza pueden preparar paquetes de soporte, consultar sus revisiones y usarlos como punto de partida para cotizaciones. Técnico y Cliente no tienen acceso al catálogo financiero ni a sus APIs.
+Administración y Comercialización pueden preparar paquetes de soporte, consultar sus revisiones y usarlos como punto de partida para cotizaciones. Técnico y Cliente no tienen acceso al catálogo financiero ni a sus APIs.
 
 ## Crear y mantener paquetes
 
@@ -46,7 +46,7 @@ Cuerpo de creación/edición: `code`, `name`, `description`, `amount`, `emailMin
 
 Las rutas de cotizaciones existentes admiten opcionalmente `packageVersionId` y `packageOverrideReason`. Su detalle añade `packageSnapshot` y `packageOverrideReason`; las solicitudes anteriores sin estos campos siguen siendo válidas. Si se omite la versión al editar un borrador ya vinculado, conserva la anterior.
 
-Persistencia: migración aditiva `V21__support_packages.sql`, tablas `support_packages`, `support_package_versions` y dos columnas en `support_quotes`. No requiere nuevas variables `.env`, servicios Docker ni dependencias externas. Las versiones y vínculos forman parte del respaldo PostgreSQL.
+Persistencia: migración aditiva `V21__support_packages.sql`, tablas `support_packages`, `support_package_versions` y dos columnas en `support_quotes`. No requiere nuevas variables `.env`, servicios Docker ni dependencias externas. Las versiones y vínculos se conservan en PostgreSQL.
 
 ## Verificación incluida
 

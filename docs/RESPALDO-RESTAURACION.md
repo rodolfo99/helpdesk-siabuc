@@ -1,3 +1,5 @@
+> **Referencia histórica anterior al retiro de módulos.** Las funciones y procedimientos que siguen pueden no estar disponibles. Para el comportamiento vigente consulta [Alcance actual](ALCANCE-ACTUAL.md) y [Manual de uso](MANUAL-USUARIO.md).
+
 # Respaldo y restauración de SIABUC Helpdesk · 1.8.5
 
 En Windows utilice `respaldar.bat` y `restaurar.bat` con los mismos argumentos; consulte [WINDOWS.md](WINDOWS.md). Los scripts `respaldar.sh` y `restaurar.sh` operan sobre la base PostgreSQL del servicio Docker `db`, utilizando los valores de conexión de `.env`. La versión 1.9.1 usa PostgreSQL 17 y migraciones hasta V31; consulte la [actualización 1.9.1](VERSION-1.9.1.md). Las evidencias anteriores conservan su alcance histórico.

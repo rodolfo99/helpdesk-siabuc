@@ -98,7 +98,7 @@ class QuoteIntegrationIT extends ApiIntegrationSupport {
         long institution=institution(45,20),id=quote(institution,null);accept(id);String folio=unique("POL-COT-");long policy=convert(id,folio);
         JsonNode detail=success(admin.get("/policies/"+policy)),p=detail.path("policy");assertThat(p.path("agreedAmount").decimalValue()).isEqualByComparingTo("1234.56");
         assertThat(p.path("emailMinutes").asLong()).isEqualTo(120);assertThat(p.path("remoteMinutes").asLong()).isEqualTo(60);assertThat(p.path("paidAmount").decimalValue()).isZero();
-        assertThat(detail.path("payments")).isEmpty();assertBalance(institution,0,45,0,20);
+        assertThat(detail.has("payments")).isFalse();assertBalance(institution,0,45,0,20);
         var edit=PolicyIntegrationIT.policyPayload(institution,"1234.56",120,60);edit.put("folio",unique("RENAMED-"));success(admin.put("/policies/"+policy,edit));
         assertThat(convert(id,folio)).isEqualTo(policy);assertStatus(admin.post("/quotes/"+id+"/convert",Map.of("policyFolio",edit.get("folio"))),409);
         assertThat(count("SELECT COUNT(*) FROM support_policies WHERE institution_id=?",institution)).isEqualTo(1);assertThat(count("SELECT COUNT(*) FROM payments WHERE institution_id=?",institution)).isZero();

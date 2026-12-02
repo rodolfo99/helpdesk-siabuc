@@ -7,7 +7,7 @@ import {formatTime} from './time';
 export interface PackageVersion {id:number;packageId:number;code:string;revision:number;name:string;description:string;amount:number;currency:string;emailMinutes:number;remoteMinutes:number;active:boolean;createdBy:string;createdAt:string;}
 interface PackageDetail {current:PackageVersion;versions:PackageVersion[];}
 @Component({selector:'app-support-packages',standalone:true,imports:[CommonModule,FormsModule],template:`
-<div class="page-heading"><div><div class="eyebrow">COBRANZA</div><h1>Paquetes y tarifas</h1><p>Ofertas de soporte en MXN con historial de versiones.</p></div><button class="btn primary" (click)="create()" [disabled]="busy()">Nuevo paquete</button></div>
+<div class="page-heading"><div><div class="eyebrow">COMERCIALIZACIÓN</div><h1>Paquetes y tarifas</h1><p>Ofertas de soporte en MXN con historial de versiones.</p></div><button class="btn primary" (click)="create()" [disabled]="busy()">Nuevo paquete</button></div>
 @if(error()){<div class="notice error" role="alert">{{error()}}</div>}@if(success()){<div class="notice success" role="status">{{success()}}</div>}
 @if(editing()){
 <section class="panel form-panel"><div class="panel-heading"><h2>{{selected()?'Nueva versión del paquete':'Crear paquete'}}</h2><button class="text-button" (click)="back()" [disabled]="busy()">Volver al listado</button></div>
