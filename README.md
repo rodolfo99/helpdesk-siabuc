@@ -1,6 +1,6 @@
 # SIABUC Helpdesk
 
-Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. Esta rama adapta el alcance sobre la versión 1.9.1 y agrega la migración V32; no constituye una nueva publicación numerada.
+Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. La versión **1.9.2** incorpora el retiro de los ocho módulos solicitados y la migración V32. Consulta [Notas de versión](docs/VERSION-1.9.2.md).
 
 ## Alcance vigente
 

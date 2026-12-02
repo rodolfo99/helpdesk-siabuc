@@ -18,4 +18,4 @@ Para actualizar, conserva `.env`, `COMPOSE_PROJECT_NAME` y los volúmenes. Compi
 
 El workflow de lanzadores prueba los seis `.bat --help` en Windows y la conservación de argumentos con espacios y códigos de salida. Eso no equivale a iniciar Docker Desktop con el sistema completo.
 
-Desde un checkout con los archivos agregados a Git, `py -3 scripts/release-1.9.1.py --package --output release-output` genera fuentes para ambos sistemas. `--windows` genera solo lanzadores `.bat`. El empaquetador excluye configuración privada, dependencias y datos de ejecución. No cambia la versión publicada.
+Desde un checkout con los archivos agregados a Git, `py -3 scripts/release-1.9.2.py --package --output release-output` genera fuentes para ambos sistemas. `--windows` genera solo lanzadores `.bat`. El empaquetador excluye configuración privada, dependencias y datos de ejecución. No cambia la versión publicada.

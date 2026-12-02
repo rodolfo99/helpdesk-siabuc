@@ -1,6 +1,6 @@
 # Alcance actual del sistema
 
-Adaptación solicitada el 1 de diciembre de 2026 sobre 1.9.1. La migración V32 se agrega sin modificar V1–V31. Esta rama no publica una versión ni actualiza una instalación por sí misma.
+Adaptación solicitada el 1 de diciembre de 2026 sobre 1.9.1. La migración V32 se agrega sin modificar V1–V31. La versión 1.9.2 incorpora esta adaptación. La instalación se actualiza al arrancar el código nuevo con la configuración y los volúmenes existentes.
 
 ## Funciones retiradas
 
