@@ -160,6 +160,7 @@ try{
       if(role!=='BILLING'){
         await nav.getByRole('button',{name:'Casos de soporte',exact:true}).click();
         await page.locator('.case-title-button').first().click();
+        await expect(page.getByRole('heading',{name:'Saldo de la licencia',exact:true})).toBeVisible();
         await expect(page.locator('app-case-timer,app-satisfaction-survey')).toHaveCount(0);
       }
       await context.close();

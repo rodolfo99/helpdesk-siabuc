@@ -2,7 +2,7 @@
 
 Guía vigente de SIABUC Helpdesk 1.8.5. Consulte el [manual detallado](MANUAL-EXTENDIDO-LICENCIAS.md) para el recorrido completo por rol.
 
-Los módulos **Cotizaciones** y **Renovaciones** están disponibles para Administración (`ADMIN`) y Cobranza (`BILLING`). Permiten documentar una oferta, registrar la respuesta del cliente y convertir lo aceptado en una póliza. El rol Técnico (`TECH`) y los usuarios de instituciones (`USER`) no pueden acceder a estos módulos, aunque el cliente tenga habilitado el portal financiero.
+Los módulos **Cotizaciones** y **Renovaciones** están disponibles para Administración (`ADMIN`) y Comercialización (`BILLING`). Permiten documentar una oferta, registrar la respuesta del cliente y convertir lo aceptado en una póliza. El rol Técnico (`TECH`) y los usuarios de instituciones (`USER`) no pueden acceder a estos módulos.
 
 **Crear una cotización, aceptarla, convertirla o renovar una póliza no acredita soporte ni registra dinero recibido.** ADMIN asigna minutos desde **Licencias → Agregar horas**. Los saldos institucionales existentes permanecen intactos durante una renovación.
 
@@ -70,7 +70,7 @@ La vigencia continúa siendo informativa: no vence, elimina ni traslada automát
 
 ## Avisos de vencimiento
 
-En **Renovaciones → Avisos de vencimiento**, Administración o Cobranza pueden ajustar:
+En **Renovaciones → Avisos de vencimiento**, Administración o Comercialización pueden ajustar:
 
 | Parámetro | Valor inicial | Efecto |
 |---|---|---|

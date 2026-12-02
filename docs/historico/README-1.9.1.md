@@ -4,7 +4,7 @@ El contenido siguiente describe la distribución anterior al retiro de módulos.
 
 # SIABUC Helpdesk 1.9.1
 
-**Paquete conjunto Linux y Windows:** `SIABUC-Helpdesk-1.9.1.zip` incluye el proyecto completo con **ocho scripts `.sh` y ocho `.bat` en la misma carpeta**. En Linux inicie con `./iniciar.sh`; en Windows, con `.\iniciar.bat`. [Inicio rápido para Windows](LEEME-WINDOWS.md).
+**Paquete conjunto Linux y Windows:** `SIABUC-Helpdesk-1.9.1.zip` incluye el proyecto completo con **ocho scripts `.sh` y ocho `.bat` en la misma carpeta**. En Linux inicie con `./iniciar.sh`; en Windows, con `.\iniciar.bat`. [Inicio rápido para Windows](../../LEEME-WINDOWS.md).
 
 **Novedades 1.9.1:** menú administrativo ordenado de arriba abajo por el recorrido **Configuración de soporte → Usuarios → Instituciones → Licencias → Pólizas → Pagos → Casos de soporte**. Los módulos complementarios quedan después y cada rol conserva sus accesos. La redirección inicial mantiene el puerto externo, incluido `4200`. [Actualización y cambios](../VERSION-1.9.1.md) · [Recorrido de uso](../MANUAL-USUARIO.md#orden-del-menú-y-recorrido-inicial).
 
@@ -239,7 +239,7 @@ El workflow [Linux and Windows launchers](https://github.com/rodolfo99/helpdesk-
 
 Spring Boot puede conectar directamente con Gmail/Google Workspace por SMTP (587/STARTTLS) y **Postfix ya no es una dependencia obligatoria**. En instalaciones nuevas el envío empieza desactivado; configure `./configurar.sh --gmail-directo` (o `.\configurar.bat --gmail-directo`) para introducir una nueva contraseña de aplicación en privado. El asistente no envía correo. Active solo tras revisar la cola heredada y confirmar la política de autenticación de Google Workspace.
 
-Consulte [el ejemplo sin contraseñas](.env.gmail.example) y [la guía vigente de Gmail](../GMAIL-UCOL.md). Las instalaciones previas con `SMTP_HOST=smtp` mantienen Postfix automáticamente mediante el perfil opcional `local-smtp`. No se sobrescriben `.env`, volúmenes ni colas. Para usar Gmail directo en una instalación existente, respalde su `.env`, revise `docker compose --profile local-smtp exec smtp postqueue -p` y, una vez gestionados los mensajes pendientes, use el asistente. Si una contraseña de aplicación quedó expuesta, revóquela y genere otra.
+Consulte [el ejemplo sin contraseñas](../../.env.gmail.example) y [la guía vigente de Gmail](../GMAIL-UCOL.md). Las instalaciones previas con `SMTP_HOST=smtp` mantienen Postfix automáticamente mediante el perfil opcional `local-smtp`. No se sobrescriben `.env`, volúmenes ni colas. Para usar Gmail directo en una instalación existente, respalde su `.env`, revise `docker compose --profile local-smtp exec smtp postqueue -p` y, una vez gestionados los mensajes pendientes, use el asistente. Si una contraseña de aplicación quedó expuesta, revóquela y genere otra.
 
 [Guía de Gmail directo y migración](../GMAIL-UCOL.md). La integración con Gmail real necesita una prueba de envío autorizada en su instalación; la suite no autentica contra Google.
 
@@ -393,7 +393,7 @@ El [índice documental](../README.md) reúne todas las guías vigentes y el arch
 - **[Manual integrado SIABUC Helpdesk 1.8.5](../MANUAL-EXTENDIDO-LICENCIAS.md)**: procedimientos por rol, instalación, soporte, finanzas, correo, respaldos y diagnóstico.
 - [Guía de uso](../MANUAL-USUARIO.md) y [cambios/migración 1.8.3](../VERSION-1.8.3.md).
 - [Operación](../OPERACION.md), [Windows](../WINDOWS.md) y [respaldo/restauración](../RESPALDO-RESTAURACION.md).
-- [Contrato API](../API-CONTRACT.md), [arquitectura](../ARQUITECTURA.md) y [pruebas de navegador](tests/e2e/README.md).
+- [Contrato API](../API-CONTRACT.md), [arquitectura](../ARQUITECTURA.md) y [pruebas de navegador](../../tests/e2e/README.md).
 - [Validación vigente e histórica](../VALIDACION.md): resultados con revisión exacta, entorno y límites.
 
 **Evidencia histórica preservada:** la primera ejecución documentada de 1.8.1 registró 223/225 pruebas Java satisfactorias y dos fallos. El [informe original](../VALIDACION-1.8.1.md) conserva ese resultado; no describe el estado de la suite 1.8.3. Las notas y el manual 1.8.1 permanecen como archivos de esa versión.
