@@ -35,6 +35,7 @@ async function setup(role='ADMIN',viewport={width:1366,height:1000}){
     const request=route.request(),path=new URL(request.url()).pathname,method=request.method();
     const reply=(body,status=200)=>route.fulfill({status,json:body});
     if(method==='PUT'||method==='POST'){
+      if(method==='POST' && /^\/api\/client-portal\/tickets\/\d+\/read$/.test(path))return route.fulfill({status:204});
       const body=request.postDataJSON();writes.push({path,body});
       if(path==='/api/license-support-defaults'){
         if(conflict)return reply({message:'La configuración cambió. Vuelva a cargarla antes de guardar.'},409);

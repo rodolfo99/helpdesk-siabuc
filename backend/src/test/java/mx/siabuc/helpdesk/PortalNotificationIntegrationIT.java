@@ -120,7 +120,9 @@ class PortalNotificationIntegrationIT extends ApiIntegrationSupport {
         assertThat(lowBalanceCount(customer,institution)).isEqualTo(1);
         assertStatus(admin.put("/balance-alert-settings/"+institution,Map.of("emailThresholdMinutes",20,"remoteThresholdMinutes",0,"enabled",true)),200);
         assertThat(lowBalanceCount(customer,institution)).isEqualTo(1);
-        success(admin.put("/institutions/"+institution,institutionPayload("Recarga manual de saldo",250,200)));
+        var topup=institutionPayload("Recarga manual de saldo",250,200);
+        topup.put("active",true);
+        success(admin.put("/institutions/"+institution,topup));
         addEntry(admin,caseId,"Nuevo periodo de saldo bajo","EMAIL",50,false,200);
         assertThat(lowBalanceCount(customer,institution)).isEqualTo(2);
     }

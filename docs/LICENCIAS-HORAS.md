@@ -57,14 +57,13 @@ Para esta adaptación sigue [Alcance y actualización](ALCANCE-ACTUAL.md). No ej
 | Registrar licencia o agregar horas manuales | Sí | No | No | No |
 | Consultar licencias y saldos | Todas | Todas | Todas | Sólo su institución |
 | Consultar historial de la licencia | Sí | No | No | No |
-| Acreditar mediante pago de póliza | Sí | Sí | No | No |
 | Consumir minutos en una atención | Sí | No | Sí | No |
 
-El historial conserva autor, fecha, canal, minutos y motivo. Los vínculos de pago y atención permiten consultar el movimiento de origen. Cambiar la configuración registra una auditoría separada y no genera acreditaciones.
+El historial conserva autor, fecha, canal, minutos y motivo, incluidos los movimientos de pagos anteriores. Cambiar la configuración registra una auditoría separada y no genera acreditaciones.
 
 ## Verificación
 
-`LicenseIntegrationIT` verifica persistencia y cambios de configuración, altas únicas, topups idempotentes y concurrentes, aislamiento de instituciones y licencias, consumo/devolución por canal, permisos, límites y rollback de pagos con PostgreSQL real. `tests/e2e/licenses.ui.mjs` verifica formularios y navegación Angular con una API simulada; no demuestra persistencia en PostgreSQL.
+`LicenseIntegrationIT` verifica persistencia y cambios de configuración, altas únicas, topups idempotentes y concurrentes, aislamiento de instituciones y licencias, consumo/devolución por canal, permisos y límites con PostgreSQL real. `tests/e2e/licenses.ui.mjs` verifica formularios y navegación Angular con una API simulada; no demuestra persistencia en PostgreSQL.
 
 Comandos, en entornos exclusivos de prueba:
 
