@@ -1,5 +1,6 @@
 package mx.siabuc.helpdesk;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
@@ -10,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class SmtpSourceIntegrationIT extends ApiIntegrationSupport {
     @Autowired JdbcTemplate db;
+    @Autowired MailConfig mailConfig;
 
     @BeforeEach @AfterEach
     void cleanSmtpProfile() { db.update("DELETE FROM smtp_configuration WHERE id=1"); }
@@ -45,5 +47,46 @@ class SmtpSourceIntegrationIT extends ApiIntegrationSupport {
         var client = institutionUser(institution(30,30));
         assertStatus(client.put("/notifications/smtp/source",Map.of("useWeb",false)),403);
         assertStatus(client.get("/notifications/smtp/web"),403);
+    }
+
+    @Test
+    void externalCredentialsSurviveSourceSwitchAndEditingWhileEnvironmentIsActive() throws Exception {
+        String password = "test-only-application-password";
+        var input = new LinkedHashMap<String, Object>(Map.of(
+            "mode", "EXTERNAL", "host", "smtp.example.test", "port", 587,
+            "username", "soporte@example.test", "password", password, "auth", true,
+            "security", "STARTTLS", "fromAddress", "soporte@example.test",
+            "fromName", "SIABUC", "replyTo", ""));
+        var saved = success(admin.put("/notifications/smtp", input));
+        assertThat(saved.path("source").asText()).isEqualTo("ENV");
+        assertThat(saved.toString()).doesNotContain(password, "\"password\"");
+        String encrypted = db.queryForObject("SELECT credential FROM smtp_configuration WHERE id=1", String.class);
+        assertThat(encrypted).isNotBlank().doesNotContain(password);
+
+        success(admin.put("/notifications/smtp/source", Map.of("useWeb", true)));
+        assertThat(SmtpSettings.effective(db, mailConfig).password).isEqualTo(password);
+        success(admin.put("/notifications/smtp/source", Map.of("useWeb", false)));
+        var profile = success(admin.get("/notifications/smtp/web"));
+        assertThat(profile.path("host").asText()).isEqualTo("smtp.example.test");
+        assertThat(profile.path("credentialConfigured").asBoolean()).isTrue();
+        assertThat(profile.toString()).doesNotContain(password, encrypted, "\"password\"");
+
+        input.put("password", "");
+        input.put("fromName", "Soporte SIABUC");
+        var edited = success(admin.put("/notifications/smtp", input));
+        assertThat(edited.path("source").asText()).isEqualTo("ENV");
+        var activated = success(admin.put("/notifications/smtp/source", Map.of("useWeb", true)));
+        assertThat(activated.path("fromName").asText()).isEqualTo("Soporte SIABUC");
+        assertThat(activated.path("credentialConfigured").asBoolean()).isTrue();
+        assertThat(activated.path("configuredEnabled").asBoolean()).isFalse();
+        assertThat(SmtpSettings.effective(db, mailConfig).password).isEqualTo(password);
+
+        input.put("host", "another.example.test");
+        assertStatus(admin.put("/notifications/smtp", input), 400);
+        var unchanged = success(admin.get("/notifications/config"));
+        assertThat(unchanged.path("source").asText()).isEqualTo("WEB");
+        assertThat(unchanged.path("host").asText()).isEqualTo("smtp.example.test");
+        assertThat(unchanged.toString()).doesNotContain(password, "\"password\"");
+        assertThat(SmtpSettings.effective(db, mailConfig).password).isEqualTo(password);
     }
 }

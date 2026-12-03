@@ -2,6 +2,7 @@ package mx.siabuc.helpdesk;
 
 import jakarta.mail.internet.InternetAddress;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +17,7 @@ public final class MailConfig {
     final String configKey;
     final boolean webOverride;
 
+    @Autowired
     public MailConfig(Environment env) {
         configKey = env.getProperty("app.mail.config-key", "");
         webOverride = false;
