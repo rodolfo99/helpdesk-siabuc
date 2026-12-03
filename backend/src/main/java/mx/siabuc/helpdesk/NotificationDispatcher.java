@@ -25,7 +25,6 @@ public class NotificationDispatcher {
     private final JdbcTemplate db;
     private final MailConfig config;
     private final TransactionTemplate transaction;
-    private final JavaMailSenderImpl sender;
     private record Claim(long id, String recipient, String subject, String body, int attempts, UUID token) {}
     private record DeliverySettings(boolean paused, long suppressedThroughId) {}
 
@@ -33,7 +32,9 @@ public class NotificationDispatcher {
         this.db = db;
         this.config = config;
         this.transaction = new TransactionTemplate(manager);
-        sender = new JavaMailSenderImpl();
+    }
+    private static JavaMailSenderImpl createSender(MailConfig config) {
+        var sender = new JavaMailSenderImpl();
         sender.setHost(config.host);
         sender.setPort(config.port);
         sender.setDefaultEncoding(StandardCharsets.UTF_8.name());
@@ -49,12 +50,13 @@ public class NotificationDispatcher {
         properties.setProperty("mail.smtp.writetimeout", "5000");
         properties.setProperty("mail.smtp.sendpartial", "false");
         properties.setProperty("mail.debug", "false");
+        return sender;
     }
 
     @Scheduled(fixedDelayString = "${app.mail.poll-ms:15000}", initialDelayString = "${app.mail.poll-ms:15000}")
     public void scheduledDispatch() {
         try { dispatchPending(); }
-        catch (org.springframework.dao.DataAccessException e) {
+        catch (org.springframework.dao.DataAccessException | ApiException e) {
             // Never log SMTP exception text: a remote server can echo credentials or message contents.
             log.warn("No se pudo consultar o actualizar la cola de correo: {}", e.getClass().getSimpleName());
         }
@@ -66,10 +68,12 @@ public class NotificationDispatcher {
         recoverExpiredClaims();
         int sent = 0;
         for (int i = 0; i < 20; i++) {
+            // Resolve before claiming: an unreadable credential must not consume attempts.
+            MailConfig effective = SmtpSettings.effective(db, config);
             Claim claim = claimNext();
             if (claim == null) break;
             try {
-                send(claim); // No database transaction or row lock is held while contacting SMTP.
+                send(claim, effective); // No database transaction or row lock is held while contacting SMTP.
                 sent += db.update("""
                     UPDATE notification_outbox SET status='SENT',sent_at=NOW(),last_error=NULL,claim_token=NULL,claimed_until=NULL
                     WHERE id=? AND status='SENDING' AND claim_token=?
@@ -144,8 +148,9 @@ public class NotificationDispatcher {
                     backoffSeconds, claim.id(), claim.token());
         });
     }
-    private void send(Claim claim) throws MessagingException, java.io.UnsupportedEncodingException {
+    private void send(Claim claim, MailConfig config) throws MessagingException, java.io.UnsupportedEncodingException {
         if (MailConfig.email(claim.recipient()) == null) throw new MessagingException("Destinatario inválido.");
+        var sender = createSender(config);
         var message = sender.createMimeMessage();
         var helper = new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
         helper.setFrom(config.fromAddress, config.fromName);

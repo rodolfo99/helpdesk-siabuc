@@ -30,6 +30,12 @@ public class NotificationController {
             throw ApiException.bad("Envíe únicamente el campo paused con un valor booleano: true o false.");
         return notifications.setPaused(input.get("paused").booleanValue(), actor.username());
     }
+    @PutMapping("/smtp") public NotificationService.Configuration saveSmtp(@RequestBody JsonNode input) {
+        return notifications.saveSmtp(input, admin().username());
+    }
+    @DeleteMapping("/smtp") public NotificationService.Configuration resetSmtp() {
+        return notifications.resetSmtp(admin().username());
+    }
     @PostMapping("/{id}/retry") public NotificationService.Notification retry(@PathVariable long id,
             @RequestBody(required = false) Map<String,Object> input) {
         Models.User actor = admin(); requireEmpty(input); return notifications.retry(id, actor.username());

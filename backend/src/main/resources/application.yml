@@ -54,6 +54,7 @@ app:
     reply-to: ${MAIL_REPLY_TO:}
     poll-ms: ${MAIL_POLL_MS:15000}
     max-attempts: ${MAIL_MAX_ATTEMPTS:5}
+    config-key: ${MAIL_CONFIG_KEY:${DB_PASSWORD:}}
 logging:
   level:
     org.springframework.security: WARN
