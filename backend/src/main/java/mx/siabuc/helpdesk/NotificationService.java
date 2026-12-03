@@ -28,7 +28,8 @@ public class NotificationService {
         String subject, String status, int attempts, String lastError, Instant createdAt, Instant sentAt,
         String body, boolean internal, String recipientType, Long recipientEntityId) {}
     public record Configuration(boolean enabled, boolean configuredEnabled, boolean paused, String host, int port, String username, String fromAddress,
-        String fromName, String security, boolean auth, String replyTo, long pendingCount, long failedCount, long suppressedCount, String source, boolean credentialConfigured) {}
+        String fromName, String security, boolean auth, String replyTo, long pendingCount, long failedCount, long suppressedCount, String source, boolean credentialConfigured, boolean webConfigured) {}
+    public record SmtpProfile(String host, int port, String username, String fromAddress, String fromName, String security, boolean auth, String replyTo, boolean credentialConfigured) {}
     private static final RowMapper<Notification> NOTIFICATION = (r, n) -> new Notification(r.getLong("id"),
         r.getObject("case_id", Long.class), r.getObject("payment_id", Long.class), r.getString("event_type"),
         r.getString("recipient"), r.getString("subject"), r.getString("status"), r.getInt("attempts"),
@@ -124,7 +125,17 @@ public class NotificationService {
         long failed = db.queryForObject("SELECT COUNT(*) FROM notification_outbox WHERE status IN ('FAILED','SKIPPED')", Long.class);
         long suppressed = db.queryForObject("SELECT COUNT(*) FROM notification_outbox WHERE status='SUPPRESSED'", Long.class);
         return new Configuration(config.enabled && !paused, config.enabled, paused, config.host, config.port, config.username, config.fromAddress, config.fromName,
-            config.security, config.auth, config.replyTo, pending, failed, suppressed, config.webOverride ? "WEB" : "ENV", config.auth && !config.password.isBlank());
+            config.security, config.auth, config.replyTo, pending, failed, suppressed, config.webOverride ? "WEB" : "ENV", config.auth && !config.password.isBlank(), SmtpSettings.hasStored(db));
+    }
+    public SmtpProfile webSmtp() {
+        MailConfig saved = SmtpSettings.stored(db, config);
+        return new SmtpProfile(saved.host, saved.port, saved.username, saved.fromAddress, saved.fromName,
+            saved.security, saved.auth, saved.replyTo, saved.auth && !saved.password.isBlank());
+    }
+    @Transactional
+    public Configuration selectSmtpSource(boolean web, String actor) {
+        SmtpSettings.selectSource(db, config, web, actor);
+        return configuration();
     }
     @Transactional
     public Configuration saveSmtp(com.fasterxml.jackson.databind.JsonNode input, String actor) {
@@ -133,7 +144,7 @@ public class NotificationService {
     }
     @Transactional
     public Configuration resetSmtp(String actor) {
-        SmtpSettings.reset(db, actor);
+        SmtpSettings.reset(db, config, actor);
         return configuration();
     }
     @Transactional

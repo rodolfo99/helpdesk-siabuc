@@ -11,13 +11,22 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** A single durable override; deleting it restores the unmodified environment. */
+/** One durable web profile with an independent, persistent source selector. */
 final class SmtpSettings {
     private SmtpSettings() {}
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Set<String> FIELDS = Set.of("mode","host","port","username","password","auth","security","fromAddress","fromName","replyTo");
     static MailConfig effective(JdbcTemplate db, MailConfig base) {
-        var rows = db.query("SELECT * FROM smtp_configuration WHERE id=1", (r,n) ->
+        return read(db, base, true);
+    }
+    static MailConfig stored(JdbcTemplate db, MailConfig base) {
+        return read(db, base, false);
+    }
+    static boolean hasStored(JdbcTemplate db) {
+        return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM smtp_configuration WHERE id=1)", Boolean.class));
+    }
+    private static MailConfig read(JdbcTemplate db, MailConfig base, boolean activeOnly) {
+        var rows = db.query("SELECT * FROM smtp_configuration WHERE id=1" + (activeOnly ? " AND web_active" : ""), (r,n) ->
             new MailConfig(base, r.getString("host"), r.getInt("port"), r.getString("username"),
                 r.getBoolean("auth") ? decrypt(base, r.getString("credential")) : "",
                 r.getBoolean("auth"), r.getString("security"), r.getString("from_address"),
@@ -49,7 +58,7 @@ final class SmtpSettings {
         if (username.length()>320 || MailConfig.hasHeaderControl(username) || password.length()>4096 || MailConfig.hasHeaderControl(password))
             throw ApiException.bad("Credenciales SMTP inválidas.");
         if (auth && password.isEmpty()) {
-            MailConfig old = effective(db,base);
+            MailConfig old = stored(db,base);
             if (!old.auth || !old.host.equalsIgnoreCase(host) || old.port!=port || !old.username.equals(username) || !old.security.equals(security))
                 throw ApiException.bad("Introduzca la contraseña para el nuevo servidor o usuario.");
             password = old.password;
@@ -69,10 +78,17 @@ final class SmtpSettings {
             """,config.host,config.port,config.username,credential,config.auth,config.security,config.fromAddress,config.fromName,config.replyTo);
         audit(db,actor,"UPDATE_SMTP_CONFIGURATION","Configuración web guardada: "+mode+".");
     }
-    static void reset(JdbcTemplate db, String actor) {
+    static void selectSource(JdbcTemplate db, MailConfig base, boolean useWeb, String actor) {
         lock(db);
-        if (db.update("DELETE FROM smtp_configuration WHERE id=1")>0)
-            audit(db,actor,"RESET_SMTP_CONFIGURATION","Se restauró la configuración del entorno.");
+        if (useWeb) {
+            if (!hasStored(db)) throw ApiException.conflict("Guarde primero la configuración SMTP web.");
+            stored(db, base); // Validate/decrypt before enabling; a failed switch preserves the previous source.
+        }
+        if (db.update("UPDATE smtp_configuration SET web_active=? WHERE id=1 AND web_active<>?",useWeb,useWeb)>0)
+            audit(db,actor,"SELECT_SMTP_SOURCE",useWeb ? "Origen SMTP: configuración web." : "Origen SMTP: entorno (.env).");
+    }
+    static void reset(JdbcTemplate db, MailConfig base, String actor) {
+        selectSource(db,base,false,actor);
     }
     private static void lock(JdbcTemplate db) {
         db.queryForObject("SELECT paused FROM notification_settings WHERE id=1 FOR UPDATE",Boolean.class);

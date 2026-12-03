@@ -30,6 +30,15 @@ public class NotificationController {
             throw ApiException.bad("Envíe únicamente el campo paused con un valor booleano: true o false.");
         return notifications.setPaused(input.get("paused").booleanValue(), actor.username());
     }
+    @GetMapping("/smtp/web") public NotificationService.SmtpProfile webSmtp() {
+        admin(); return notifications.webSmtp();
+    }
+    @PutMapping("/smtp/source") public NotificationService.Configuration selectSmtpSource(@RequestBody JsonNode input) {
+        Models.User actor = admin();
+        if (input == null || !input.isObject() || input.size()!=1 || !input.path("useWeb").isBoolean())
+            throw ApiException.bad("Envíe únicamente useWeb con valor booleano.");
+        return notifications.selectSmtpSource(input.get("useWeb").booleanValue(), actor.username());
+    }
     @PutMapping("/smtp") public NotificationService.Configuration saveSmtp(@RequestBody JsonNode input) {
         return notifications.saveSmtp(input, admin().username());
     }

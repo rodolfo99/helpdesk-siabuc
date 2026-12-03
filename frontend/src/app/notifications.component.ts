@@ -42,7 +42,10 @@ export interface MailConfig {
   failedCount: number;
   source: 'ENV' | 'WEB';
   credentialConfigured: boolean;
+  webConfigured: boolean;
 }
+
+type SmtpProfile = Pick<MailConfig, 'host' | 'port' | 'username' | 'fromAddress' | 'fromName' | 'security' | 'auth' | 'replyTo' | 'credentialConfigured'>;
 
 interface SmtpForm {
   mode: 'EXTERNAL' | 'POSTFIX'; host: string; port: number; username: string; password: string;
@@ -141,6 +144,12 @@ interface SmtpForm {
           </dl>
           <div class="compact-form">
             @if (mail.host === 'smtp') {<div class="notice info">Los avisos aceptados por Postfix pueden seguir pendientes de entrega al destinatario. Consulta la cola y los registros del servicio <code>smtp</code>.</div>}
+            <div class="notice info">
+              <label><input type="checkbox" [checked]="mail.source === 'WEB'" [disabled]="busy() || !mail.webConfigured || !!smtpForm"
+                (change)="selectSource($any($event.target).checked, $event)"> Utilizar configuración web</label>
+              <p>{{mail.source === 'WEB' ? 'Activo: configuración web.' : 'Activo: archivo .env.'}} La configuración web guardada se conserva al desmarcar.</p>
+              @if (!mail.webConfigured) {<small>Guarda primero los parámetros web para habilitar esta opción.</small>}
+            </div>
             @if (smtpForm; as form) {
               <div class="form-grid">
                 <label>Modalidad de envío<select [(ngModel)]="form.mode"><option value="EXTERNAL">SMTP externo</option><option value="POSTFIX">SMTP interno (Postfix)</option></select></label>
@@ -162,10 +171,10 @@ interface SmtpForm {
               </div>
               <div class="form-actions"><button class="btn primary" (click)="saveSmtp()" [disabled]="busy()">Guardar configuración</button><button class="btn secondary" (click)="smtpForm = null" [disabled]="busy()">Cancelar</button></div>
             } @else {
-              <div class="form-actions"><button class="btn secondary" (click)="editSmtp(mail)" [disabled]="busy()">Editar configuración SMTP</button>
-              @if (mail.source === 'WEB') { <button class="btn secondary" (click)="resetSmtp()" [disabled]="busy()">Restaurar configuración .env</button> }</div>
+              <div class="form-actions"><button class="btn secondary" (click)="editSmtp()" [disabled]="busy()">Editar configuración SMTP</button>
+ </div>
             }
-            <p class="muted">La configuración web sustituye los parámetros SMTP del entorno hasta restaurarlos. MAIL_ENABLED continúa bajo control del servidor. Guardar no envía mensajes de prueba.</p>
+            <p class="muted">El selector determina el origen de los parámetros SMTP. Guardar los valores web no cambia el origen activo. MAIL_ENABLED continúa bajo control del servidor. Guardar no envía mensajes de prueba.</p>
             <p class="muted">La prueba se envía únicamente al correo registrado de tu propia cuenta administrativa. Si falta, regístralo en Usuarios. Abrir esta pantalla o actualizarla no genera mensajes de prueba.</p>
             <div class="form-actions"><button class="btn primary" (click)="test()" [disabled]="busy() || !mail.enabled">Encolar correo de prueba</button></div>
           </div>
@@ -318,10 +327,14 @@ export class NotificationsComponent extends PageState implements OnInit, OnDestr
       await this.refreshAfterAction();
     });
   }
-  editSmtp(mail: MailConfig) {
-    this.smtpForm = {mode: mail.host === 'smtp' ? 'POSTFIX' : 'EXTERNAL', host: mail.host === 'smtp' ? '' : mail.host,
-      port: mail.host === 'smtp' ? 587 : mail.port, username: mail.username, password: '', auth: mail.auth,
-      security: mail.security, fromAddress: mail.fromAddress, fromName: mail.fromName, replyTo: mail.replyTo};
+  editSmtp() {
+    void this.perform(async () => {
+      this.requireAdmin();
+      const mail = await this.api.get<SmtpProfile>('/notifications/smtp/web');
+      this.smtpForm = {mode: mail.host === 'smtp' ? 'POSTFIX' : 'EXTERNAL', host: mail.host === 'smtp' ? '' : mail.host,
+        port: mail.host === 'smtp' ? 587 : mail.port, username: mail.username, password: '', auth: mail.auth,
+        security: mail.security, fromAddress: mail.fromAddress, fromName: mail.fromName, replyTo: mail.replyTo};
+    });
   }
   saveSmtp() {
     void this.perform(async () => {
@@ -331,17 +344,19 @@ export class NotificationsComponent extends PageState implements OnInit, OnDestr
       try {
         this.config.set(await this.api.put<MailConfig>('/notifications/smtp', form));
         this.smtpForm = null;
-        this.success.set('Configuración SMTP guardada. Verifica el envío con un correo de prueba.');
+        this.success.set(this.config()?.source === 'WEB' ? 'Configuración web guardada. Verifica el envío con una prueba.' : 'Configuración web guardada. Marca Utilizar configuración web cuando desees activarla.');
       } finally { form.password = ''; }
     });
   }
-  resetSmtp() {
-    if (!window.confirm('¿Restaurar la configuración SMTP del archivo .env?')) return;
+  selectSource(useWeb: boolean, event: Event) {
+    // Keep the rendered checkbox synchronized with the committed server value, including on errors.
+    const checkbox = event.target as HTMLInputElement;
+    checkbox.checked = this.config()?.source === 'WEB';
+    if (!window.confirm(useWeb ? '¿Activar la configuración SMTP web para los próximos envíos?' : '¿Utilizar la configuración del archivo .env para los próximos envíos?')) return;
     void this.perform(async () => {
       this.requireAdmin();
-      this.config.set(await this.api.delete<MailConfig>('/notifications/smtp'));
-      this.smtpForm = null;
-      this.success.set('Configuración SMTP del entorno restaurada.');
+      this.config.set(await this.api.put<MailConfig>('/notifications/smtp/source', {useWeb}));
+      this.success.set(useWeb ? 'Configuración web activada.' : 'Configuración .env activada. Los valores web permanecen guardados.');
     });
   }
   test() {
