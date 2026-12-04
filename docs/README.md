@@ -2,6 +2,7 @@
 
 La referencia vigente es [Alcance actual](ALCANCE-ACTUAL.md). Este índice separa las guías de uso de la evidencia histórica.
 
+- [Versión 1.9.3](VERSION-1.9.3.md)
 - [Versión 1.9.2](VERSION-1.9.2.md)
 - [Manual de uso](MANUAL-USUARIO.md)
 - [Instalación y operación](OPERACION.md)
@@ -12,6 +13,7 @@ La referencia vigente es [Alcance actual](ALCANCE-ACTUAL.md). Este índice separ
 - [Cotizaciones y renovaciones](COTIZACIONES-RENOVACIONES.md)
 - [Paquetes y tarifas](PAQUETES-TARIFAS.md)
 - [Agenda remota](AGENDA-REMOTA.md)
+- [Configuración SMTP web y selector .env](SMTP-WEB.md)
 - [Correo](CORREO.md), [Gmail](GMAIL-UCOL.md), [Avisos internos](AVISOS-INTERNOS.md)
 - [Clasificación y SLA](CLASIFICACION-SLA.md), [Vistas y alertas](VISTAS-ALERTAS.md)
 - [Conocimientos](BASE-CONOCIMIENTOS.md), [Plantillas](PLANTILLAS-RESPUESTA.md), [Incidencias](INCIDENCIAS.md)

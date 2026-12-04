@@ -2,7 +2,7 @@
 
 ## Regresiones vigentes y evidencia histórica
 
-El workflow [SIABUC 1.9.2 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
+El workflow [SIABUC 1.9.3 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
 
 - `case-workflow-v183.ui.mjs`: cuatro escenarios de estados, filtros/vistas, motivo y reapertura, respuesta del cliente en espera y pantalla móvil de 390 px.
 - `licenses.ui.mjs`: siete escenarios de configuración y revisión de dotaciones, alta/consulta de licencias, ampliaciones, selección de licencia en casos y permisos de navegación, incluida la ausencia de los ocho módulos retirados para los cuatro roles.

@@ -44,7 +44,7 @@ class RetiredModulesMigrationIntegrationIT extends ApiIntegrationSupport {
             var before=new LinkedHashMap<String,List<String>>();
             for(String table:List.of("institutions","support_licenses","support_cases","case_entries","payments","payment_attachments","satisfaction_surveys","statement_versions"))
                 before.put(table,db.queryForList("SELECT row_to_json(t)::text FROM "+schema+"."+table+" t ORDER BY id",String.class));
-            assertThat(Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).load().migrate().migrationsExecuted).isEqualTo(1);
+            assertThat(Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).target("32").load().migrate().migrationsExecuted).isEqualTo(1);
             for(var table:before.entrySet())
                 assertThat(db.queryForList("SELECT row_to_json(t)::text FROM "+schema+"."+table.getKey()+" t ORDER BY id",String.class)).isEqualTo(table.getValue());
             assertThat(db.queryForObject("SELECT enabled FROM "+schema+".backup_settings WHERE id=1",Boolean.class)).isFalse();
