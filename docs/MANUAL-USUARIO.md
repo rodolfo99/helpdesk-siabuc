@@ -19,6 +19,10 @@ Este manual corresponde al [alcance actual](ALCANCE-ACTUAL.md). Los manuales ext
 5. Para una cita remota, propone horario y espera confirmación del cliente. Una reprogramación requiere nueva confirmación y no descuenta minutos por sí sola.
 6. Ante un error de captura, solicita al personal autorizado la anulación de la atención con motivo; conserva el historial y devuelve su saldo una sola vez.
 
+## Configurar correo
+
+El administrador abre **Notificaciones > Editar configuración SMTP**, elige SMTP externo o Postfix interno y guarda los parámetros. La instalación nueva usa `.env`; marcar **Utilizar configuración web** activa el perfil guardado y desmarcarlo restaura el uso de `.env` sin borrar ese perfil. La contraseña no se muestra. El envío requiere que el servidor tenga `MAIL_ENABLED=true` y que no esté pausado. Consulte la [guía de correo web](SMTP-WEB.md) para completar la configuración y enviar una prueba a su propia cuenta administrativa.
+
 ## Seguimiento
 
 Las notificaciones, los avisos de saldo bajo, el SLA y las vistas guardadas ayudan a seguir solicitudes. Se conservan base de conocimientos, descargas y recursos oficiales, plantillas e incidencias relacionadas. El administrador interno restablece contraseñas; no hay recuperación automática por correo.

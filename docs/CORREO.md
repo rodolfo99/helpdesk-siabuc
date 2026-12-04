@@ -1,6 +1,10 @@
-# Correo y notificaciones · 1.8.5
+# Correo y notificaciones · 1.9.3
 
 El sistema conserva notificaciones y las envía mediante el SMTP seleccionado. Desde 1.8.2, las instalaciones nuevas tienen `MAIL_ENABLED=false` y Gmail directo preseleccionado, sin secretos ni remitente. `./configurar.sh --gmail-directo` configura la cuenta autorizada sin probar autenticación ni enviar mensajes. Si una instalación anterior conserva `SMTP_HOST=smtp`, los scripts mantienen Postfix opcional; en 1.8.3 comparte la red `default` del proyecto. Ninguna configuración por sí sola acredita entrega externa.
+
+## Elegir configuración web o .env
+
+Una instalación nueva utiliza `.env`. El administrador puede guardar un perfil desde **Notificaciones > Editar configuración SMTP** y activarlo con **Utilizar configuración web**. Desmarcar el check vuelve a `.env` y conserva los valores web. El selector persiste al reiniciar; guardar no envía correo ni cambia el origen. La web admite SMTP externo o Postfix interno, una modalidad a la vez. `MAIL_ENABLED`, pausa, frecuencia y reintentos siguen vigentes. Consulte [Configuración SMTP web](SMTP-WEB.md) para credenciales, activación y límites de Postfix.
 
 ## Conectar Spring directamente a otro SMTP
 
@@ -171,7 +175,7 @@ La instalación nueva deja `MAIL_FROM` vacío y el correo desactivado. El asiste
 | Rechazo del remitente con IP | Política del receptor/relay para direcciones como `soporte@[IP]`; que admita sintaxis literal no garantiza recepción. |
 | Sólo falla desde Docker | Host SMTP accesible desde el contenedor; `localhost` apunta al propio contenedor. |
 
-La configuración de correo y los secretos se conservan en `.env`/entorno. La copia PostgreSQL incluye la cola del helpdesk y su historial, pero no la cola del volumen `smtp_queue` de Postfix; después de restaurar, revise `MAIL_ENABLED` y la pausa administrativa restaurada antes de iniciar el procesamiento.
+Los parámetros del entorno permanecen en `.env`; el perfil web y su selector se guardan en PostgreSQL, con la credencial SMTP cifrada. Conserve aparte `MAIL_CONFIG_KEY` (o `DB_PASSWORD` si se usa como clave de cifrado). La copia PostgreSQL incluye el perfil web, la cola del helpdesk y su historial, pero no la cola del volumen `smtp_queue` de Postfix; después de restaurar, revise `MAIL_ENABLED` y la pausa administrativa restaurada antes de iniciar el procesamiento.
 
 ## Desactivar sin enviar avisos acumulados
 

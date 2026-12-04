@@ -1,4 +1,4 @@
-# Instalación, compilación y operación · 1.9.2
+# Instalación, compilación y operación · 1.9.3
 
 **Portales de acceso:** clientes en `/poliza`; la cuenta inicial y el personal interno ingresan en `/poliza/admin`, con el usuario y la contraseña configurados en el sistema. La raíz `/` redirige al portal de clientes.
 
@@ -17,11 +17,13 @@ Para elegir la contraseña PostgreSQL antes del primer arranque, ejecute `./conf
 
 La cuenta administrativa se inicializa cuando no existe un administrador activo. Durante la operación normal siempre debe conservar al menos uno. No existe un usuario invitado ni una contraseña fija para la instalación. Las contraseñas de demostraciones o pruebas automatizadas no se usan en este flujo.
 
-Para actualizar desde 1.9.1 conserva `.env`, el nombre del proyecto y sus volúmenes. Flyway aplica V32 sin alterar V1–V31; consulta [Alcance y actualización](ALCANCE-ACTUAL.md).
+Para actualizar desde 1.9.2 conserva `.env`, el nombre del proyecto y sus volúmenes. Flyway añade V33 y V34 para el perfil SMTP y su selector. Desde 1.9.1 también aplica V32; consulta [Alcance y actualización](ALCANCE-ACTUAL.md).
 
 Una configuración nueva preselecciona Gmail directo con `MAIL_ENABLED=false`, sin usuario, contraseña ni remitente. Un `.env` anterior conserva su proveedor y activación; si no incluía correo, sigue desactivado. `./configurar.sh --gmail-directo` configura Gmail sin Postfix; no prueba autenticación ni envía mensajes. Al reactivar se respetará también la pausa administrativa guardada en PostgreSQL.
 
 Configure el Postfix integrado con `./configurar.sh --smtp-interno` según [SMTP-INTERNO.md](SMTP-INTERNO.md). Para conectar Spring directamente a otro servidor, use `./configurar.sh --correo`; el asistente solicita SMTP, autenticación y remitente, conserva el secreto fuera de logs y sólo guarda el archivo. Reinicie para aplicar. Para nombres o secretos con espacios, `$` o `#`, el archivo admite comillas simples literales; no admite apóstrofes internos, controles ni barra inversa al final. No ejecute `.env` con `source`. Los detalles de proveedores, límites OAuth y sumidero Mailpit están en [CORREO.md](CORREO.md).
+
+El origen inicial del correo es `.env`. En **Notificaciones**, guardar un perfil web no cambia el origen; el check **Utilizar configuración web** activa ese perfil y conserva su elección al reiniciar. Desmarcarlo vuelve a `.env` sin borrar lo guardado. `MAIL_ENABLED` sigue bajo control del servidor. Consulta [SMTP desde la web](SMTP-WEB.md).
 
 `./iniciar.sh --solo-bd` inicia únicamente PostgreSQL. Es útil para desarrollo, mantenimiento y pruebas.
 
@@ -61,7 +63,7 @@ npm run build
 npm test
 ```
 
-Artefactos: `backend/target/siabuc-helpdesk-1.9.2.jar` y `frontend/dist/helpdesk/browser/`. `npm ci` utiliza el archivo `package-lock.json` entregado. No sustituya `npm ci` por actualizaciones de dependencias durante una instalación reproducible.
+Artefactos: `backend/target/siabuc-helpdesk-1.9.3.jar` y `frontend/dist/helpdesk/browser/`. `npm ci` utiliza el archivo `package-lock.json` entregado. No sustituya `npm ci` por actualizaciones de dependencias durante una instalación reproducible.
 
 `mvn package` compila también las clases de prueba y ejecuta pruebas unitarias si existen. Los archivos `*IT.java` se ejecutan únicamente con el perfil `postgres-it`. Una compilación satisfactoria no significa por sí sola que se ejecutaron esas pruebas de integración.
 
@@ -116,7 +118,7 @@ from scripts.manage import ROOT, config
 env = os.environ.copy()
 env.update(config())
 env.update(DB_HOST="127.0.0.1", SERVER_ADDRESS="127.0.0.1")
-subprocess.run(["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.2.jar")], env=env, check=True)
+subprocess.run(["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.3.jar")], env=env, check=True)
 PY
 ```
 

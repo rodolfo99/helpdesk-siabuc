@@ -1,6 +1,6 @@
 # SIABUC Helpdesk
 
-Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. La versión **1.9.2** incorpora el retiro de los ocho módulos solicitados y la migración V32. Consulta [Notas de versión](docs/VERSION-1.9.2.md).
+Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. La versión **1.9.3** permite configurar SMTP desde la web y elegir entre el perfil web y `.env`, con SMTP externo o Postfix interno. Consulta [Notas de versión](docs/VERSION-1.9.3.md) y [Configuración SMTP web](docs/SMTP-WEB.md).
 
 ## Alcance vigente
 
@@ -24,7 +24,7 @@ En Windows usa `configurar.bat` e `iniciar.bat` con Docker Desktop en modo conte
 - Clientes: `/poliza`.
 - Personal interno y cuenta inicial: `/poliza/admin`.
 - La contraseña inicial se configura en `.env`; no hay contraseña pública predeterminada.
-- El correo inicia desactivado. Configura SMTP y habilítalo solo al completar la instalación; consulta [Correo](docs/CORREO.md) y [Gmail](docs/GMAIL-UCOL.md).
+- Una instalación nueva utiliza `.env` como origen del correo; guardar un perfil web no lo activa. El correo inicia desactivado. Configura SMTP y habilítalo solo al completar la instalación; consulta [Correo](docs/CORREO.md) y [Gmail](docs/GMAIL-UCOL.md).
 
 Para detener sin borrar datos usa `./detener.sh` o `detener.bat`. Los seis pares de lanzadores son configurar, configurar-gmail, compilar, iniciar, iniciar-dev y detener. [Operación y desarrollo](docs/OPERACION.md) detalla la ejecución nativa y las pruebas.
 
