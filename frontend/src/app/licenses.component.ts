@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
@@ -8,6 +8,7 @@ import { formatTime, toMinutes } from './time';
 
 @Component({
   selector: 'app-licenses', standalone: true, imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './licenses.component.html'
 })
 export class LicensesComponent extends PageState implements OnInit {

@@ -1,4 +1,4 @@
-import {Component,OnInit,inject,signal} from '@angular/core';
+import {Component, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ApiService,PageState} from './api.service';
@@ -17,7 +17,8 @@ interface PackageDetail {current:PackageVersion;versions:PackageVersion[];}
 <section class="panel"><div class="panel-heading"><h2>Historial de tarifas</h2></div><div class="package-versions">@for(v of d.versions;track v.id){<article><h3>Versión {{v.revision}} · {{v.name}}</h3><p>{{money(v.amount,'MXN')}} · Correo {{time(v.emailMinutes)}} · Remoto {{time(v.remoteMinutes)}}</p><p class="description">{{v.description}}</p><small>{{v.createdBy}} · {{v.createdAt|date:'dd/MM/yyyy HH:mm'}}</small></article>}</div></section>
 }@else{
 <section class="panel"><div class="toolbar"><input [(ngModel)]="search" aria-label="Buscar paquetes" placeholder="Buscar código o nombre"><button class="text-button" (click)="load()" [disabled]="busy()">Actualizar</button></div><div class="table-scroll"><table><thead><tr><th>Paquete</th><th>Versión</th><th>Tarifa</th><th>Soporte</th><th>Estado</th></tr></thead><tbody>@for(p of filtered();track p.packageId){<tr><td><button class="text-button" (click)="select(p.packageId)" [disabled]="busy()">{{p.code}} · {{p.name}}</button></td><td>{{p.revision}}</td><td>{{money(p.amount,'MXN')}}</td><td>Correo {{time(p.emailMinutes)}}<small>Remoto {{time(p.remoteMinutes)}}</small></td><td>{{p.active?'Activo':'Desactivado'}}</td></tr>}@empty{<tr><td colspan="5">No hay paquetes para mostrar.</td></tr>}</tbody></table></div></section>}
-`,styles:[`fieldset{border:0;padding:0}.package-versions{padding:0 24px 24px}.package-versions article{padding:18px 0;border-bottom:1px solid var(--line)}.description{white-space:pre-wrap;overflow-wrap:anywhere}`]})
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`fieldset{border:0;padding:0}.package-versions{padding:0 24px 24px}.package-versions article{padding:18px 0;border-bottom:1px solid var(--line)}.description{white-space:pre-wrap;overflow-wrap:anywhere}`]})
 export class SupportPackagesComponent extends PageState implements OnInit {
  readonly api=inject(ApiService);readonly items=signal<PackageVersion[]>([]);readonly selected=signal<PackageDetail|null>(null);readonly editing=signal(false);readonly money=money;readonly time=formatTime;search='';
  form=this.blank();blank(){return{code:'',name:'',description:'',amount:'',emailMinutes:0,remoteMinutes:0};}

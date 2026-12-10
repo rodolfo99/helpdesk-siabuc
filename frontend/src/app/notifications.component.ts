@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState, errorMessage } from './api.service';
@@ -64,6 +64,7 @@ interface SmtpForm {
     .notification-body { padding: 0 24px 24px; }
     .notification-body p { font-size: 13px; margin-bottom: 0; }
   `],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (!detail()) {
     <div class="page-heading">

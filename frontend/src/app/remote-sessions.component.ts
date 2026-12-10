@@ -1,5 +1,5 @@
 import { CaseStatus, isActiveCase } from './case-status';
-import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState, errorMessage } from './api.service';
@@ -7,7 +7,8 @@ import { ApiService, PageState, errorMessage } from './api.service';
 interface RemoteSession {id:number;caseId:number;adminId:number;adminName:string;startsAt:string;endsAt:string;note:string;status:'PROPOSED'|'CONFIRMED'|'DECLINED'|'CANCELLED'|'COMPLETED';response:string;respondedBy:string|null;replacesId:number|null;}
 @Component({selector:'app-remote-sessions',standalone:true,imports:[FormsModule,DatePipe],styles:[`
   :host{display:block}.agenda-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem}.session-card{padding:1rem;border:1px solid var(--line,#dce3eb);border-radius:12px;margin:1rem 0}.session-card p{white-space:pre-wrap;overflow-wrap:anywhere}.agenda-actions{display:flex;gap:.5rem;flex-wrap:wrap}.agenda-form{padding:1rem;background:var(--surface,#fff);border:1px solid var(--line,#dce3eb);border-radius:12px;margin:1rem 0}small{display:block;margin:.4rem 0}
-`],template:`
+`],changeDetection: ChangeDetectionStrategy.Eager,
+template:`
 <section aria-label="Agenda de sesiones remotas"><h3>Agenda de sesiones remotas</h3><p>Horarios en tu zona: {{timezone}}. Agendar o confirmar no descuenta minutos.</p><small>Describe el objetivo de la sesión. No escribas contraseñas ni claves de acceso remoto.</small>
 @if(error()){<div class="notice error" role="alert">{{error()}}</div>}@if(success()){<div class="notice success" role="status">{{success()}}</div>}
 @if(isSupportStaff()&&isActiveCase(caseStatus)){

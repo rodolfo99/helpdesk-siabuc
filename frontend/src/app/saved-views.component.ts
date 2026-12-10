@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
 export interface CaseViewFilters {search:string;status:string;assignment:string;institutionId:number|null;category:string;priority:string;}
@@ -16,7 +16,8 @@ interface SavedCaseView {id:number;name:string;filters:CaseViewFilters;revision:
  <form class="saved-grid" (ngSubmit)="save(false)"><label>Nombre de la vista<input name="savedViewName" [(ngModel)]="name" maxlength="100" placeholder="Ej. Mis casos pendientes" required [disabled]="busy()"></label><button class="btn secondary" [disabled]="busy()||!name.trim()">Guardar filtros como nueva vista</button><button type="button" class="btn secondary" (click)="save(true)" [disabled]="busy()||!selected()||!name.trim()">Actualizar vista seleccionada</button></form>
  <p class="muted">Guarda búsqueda, estado, responsable, institución, categoría y prioridad. Para «mis casos pendientes», selecciona Pendientes de resolver y Mis casos antes de guardar.</p>
 </section>
-`,styles:[`.saved-views{padding:18px 22px;border-top:1px solid var(--line)}.saved-heading{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.saved-grid{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}.saved-grid label{min-width:210px;flex:1}.saved-grid .btn{min-height:42px}.muted{font-size:12px;line-height:1.6}.saved-views p{margin:8px 0 0}`]})
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`.saved-views{padding:18px 22px;border-top:1px solid var(--line)}.saved-heading{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.saved-grid{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}.saved-grid label{min-width:210px;flex:1}.saved-grid .btn{min-height:42px}.muted{font-size:12px;line-height:1.6}.saved-views p{margin:8px 0 0}`]})
 export class SavedViewsComponent extends PageState implements OnInit {
  readonly api=inject(ApiService);readonly currentFilters=input.required<CaseViewFilters>();readonly filterSelected=output<CaseViewFilters>();readonly views=signal<SavedCaseView[]>([]);readonly deletePrompt=signal(false);
  selectedId:number|null=null;name='';

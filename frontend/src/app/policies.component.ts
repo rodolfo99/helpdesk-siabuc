@@ -1,12 +1,13 @@
 import { SupportLicense } from './license-models';
-import {Component,OnInit,inject,signal} from '@angular/core';
+import {Component, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ApiService,PageState} from './api.service';
 import {Institution,PolicyDetail,SupportPolicy} from './models';
 import {formatTime,toMinutes} from './time';
 import {money,parseAmount,calendarDate} from './payment-utils';
-@Component({selector:'app-policies',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./policies.component.html',styles:[`
+@Component({selector:'app-policies',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./policies.component.html',changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`
   .policy-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}.policy-summary article{padding:20px}.policy-summary span{display:block;font-size:11px;color:var(--muted);margin-bottom:10px}.policy-summary strong{font-size:22px;color:#28786a}.policy-detail{padding:24px;margin-bottom:24px}.policy-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}.policy-detail-grid p{margin-bottom:5px;font-size:12px}.policy-detail-grid span{display:block;color:var(--muted);font-size:11px}.policy-history{list-style:none;margin:0;padding:0 24px 24px}.policy-history li{padding:18px 0;border-bottom:1px solid var(--line)}.policy-history p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;font-size:12px}.policy-history small{color:var(--muted)}.policy-history-title{display:flex;justify-content:space-between;gap:16px}.policy-form fieldset{border:0;padding:0;margin:0;min-width:0}.policy-controls{display:flex;gap:10px;flex-wrap:wrap}.policy-cancel{margin:20px 0;padding:20px;border:1px solid #e2c6c2;border-radius:10px;background:#fff9f8}.policy-list-title{border:0;background:none;color:#14786d;font-weight:700;text-align:left;padding:0}.policy-status{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}@media(max-width:700px){.policy-summary{grid-template-columns:1fr}.policy-summary strong{font-size:20px}.policy-detail-grid{grid-template-columns:1fr}.policy-history-title{display:block}}
 `]})
 export class PoliciesComponent extends PageState implements OnInit {

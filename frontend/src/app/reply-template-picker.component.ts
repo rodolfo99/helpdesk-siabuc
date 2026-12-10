@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
 import { CASE_CATEGORIES } from './case-profile.component';
@@ -14,7 +14,8 @@ import { ReplyTemplate, ReplyTemplateSummary } from './reply-template-models';
  @if(selected();as template){<div class="template-preview"><strong>Vista previa · {{template.title}}</strong><p class="muted">Revisión {{template.revision}} · {{template.siabucVersion||'Sin versión específica'}}</p><pre>{{template.body}}</pre><button type="button" class="btn primary" (click)="insert()" [disabled]="busy()">Insertar en borrador</button></div>}
 }
 </div>
-`,styles:[`.template-picker{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}.picker-filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:16px}.picker-filters label{flex:1;min-width:150px}.template-preview{padding:16px;margin-top:14px;background:#f5f9f8;border-radius:8px}.template-preview pre{font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:13px}.muted{line-height:1.6;font-size:12px}`]})
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`.template-picker{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}.picker-filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:16px}.picker-filters label{flex:1;min-width:150px}.template-preview{padding:16px;margin-top:14px;background:#f5f9f8;border-radius:8px}.template-preview pre{font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:13px}.muted{line-height:1.6;font-size:12px}`]})
 export class ReplyTemplatePickerComponent extends PageState {
  readonly api=inject(ApiService);readonly textSelected=output<string>();readonly opened=signal(false);readonly items=signal<ReplyTemplateSummary[]>([]);readonly selected=signal<ReplyTemplate|null>(null);readonly categories=CASE_CATEGORIES;
  q='';category='';version='';selectedId:number|null=null;

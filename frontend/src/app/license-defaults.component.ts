@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
 import { LicenseDefaults } from './license-models';
@@ -32,6 +32,7 @@ import { toMinutes } from './time';
       } @else {<p>Cargando horas predeterminadas…</p><button class="btn secondary" (click)="load()" [disabled]="busy()">Reintentar</button>}
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`form>fieldset{border:0;padding:0;min-width:0}`]
 })
 export class LicenseDefaultsComponent extends PageState implements OnInit {

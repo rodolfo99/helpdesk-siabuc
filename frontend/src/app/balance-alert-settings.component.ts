@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
 
@@ -30,7 +30,8 @@ interface BalanceAlertSetting { institutionId:number; institutionName:string; em
     </div>
   </section>
 }
-`,styles:[`.settings-body{padding:0 24px 24px}.settings-body>p{margin:0 0 20px;line-height:1.6}.settings-body .check{flex-direction:row;align-items:center;gap:10px}.settings-body .muted{line-height:1.7;margin-top:4px}.settings-body .form-actions{margin-top:22px}@media(max-width:740px){.settings-body{padding:0 20px 20px}}`]})
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`.settings-body{padding:0 24px 24px}.settings-body>p{margin:0 0 20px;line-height:1.6}.settings-body .check{flex-direction:row;align-items:center;gap:10px}.settings-body .muted{line-height:1.7;margin-top:4px}.settings-body .form-actions{margin-top:22px}@media(max-width:740px){.settings-body{padding:0 20px 20px}}`]})
 export class BalanceAlertSettingsComponent extends PageState implements OnInit {
   readonly api=inject(ApiService);readonly settings=signal<BalanceAlertSetting[]>([]);
   institutionId:number|null=null;emailThresholdMinutes=60;remoteThresholdMinutes=30;enabled=true;

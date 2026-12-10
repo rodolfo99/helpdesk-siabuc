@@ -1,5 +1,5 @@
 import { CaseStatus, isActiveCase } from './case-status';
-import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState, errorMessage } from './api.service';
 
@@ -57,7 +57,8 @@ export const emptyCaseProfile = ():CaseProfileInput => ({category:'OTHER',priori
   </form>
   } @else if(!loading()) {<button class="btn secondary" type="button" (click)="load()">Reintentar</button>}
 </section>
-`,styles:[`:host{display:block}fieldset{padding:0;border:0;margin:0;min-width:0}.sla-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px}.sla-grid article{padding:16px;background:#f7fafb;border:1px solid #e1e8ee;border-radius:8px}.sla-grid h3{font-size:13px}.sla-grid p,.sla-note{font-size:11px;line-height:1.7;color:#637b8c}.sla-note{padding:0 24px}.notice{margin:0 24px 18px}@media(max-width:650px){.sla-grid{grid-template-columns:1fr}}`]})
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`:host{display:block}fieldset{padding:0;border:0;margin:0;min-width:0}.sla-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px}.sla-grid article{padding:16px;background:#f7fafb;border:1px solid #e1e8ee;border-radius:8px}.sla-grid h3{font-size:13px}.sla-grid p,.sla-note{font-size:11px;line-height:1.7;color:#637b8c}.sla-note{padding:0 24px}.notice{margin:0 24px 18px}@media(max-width:650px){.sla-grid{grid-template-columns:1fr}}`]})
 export class CaseProfileComponent extends PageState implements OnChanges {
   @Input({required:true}) caseId!:number;
   readonly isActiveCase=isActiveCase;

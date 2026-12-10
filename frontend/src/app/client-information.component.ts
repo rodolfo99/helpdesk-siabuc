@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService, PageState } from './api.service';
 
 interface ClientPolicy {
@@ -68,6 +68,7 @@ interface ClientInformation {
     <p class="muted">El inicio con número de póliza se encuentra pendiente. Durante esta etapa se muestran los registros de la institución de tu cuenta.</p>
   }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .information-panel{padding:24px;margin-bottom:20px}
     .information-panel h2{font-size:19px;margin:8px 0 16px}

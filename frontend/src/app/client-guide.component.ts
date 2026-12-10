@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, effect, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService, PageState } from './api.service';
 
 interface GuideStatus { completed: boolean; completedAt: string|null; }
@@ -30,6 +30,7 @@ interface GuideStatus { completed: boolean; completedAt: string|null; }
       </section>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .guide{padding:24px;margin-bottom:22px;border:1px solid #b2d4cc;background:#f7fbfa}
     .guide h2{font-size:22px;margin:10px 0}.guide p{font-size:13px;line-height:1.7}

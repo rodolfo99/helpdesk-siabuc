@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ApiService, errorMessage } from './api.service';
 import { User } from './models';
@@ -42,7 +42,8 @@ interface Inbox { items:InboxItem[]; unreadCount:number; pendingReplies:PendingR
       </section>
     }
   </div>
-}`,styles:[`
+}`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`
   :host{display:block;position:relative}.bell-container{position:relative}.bell-trigger{display:flex;align-items:center;gap:.45rem;border:1px solid #d5dfed;background:#fff;border-radius:10px;padding:.65rem .8rem;color:#18324b;cursor:pointer;font:inherit;font-size:.83rem}.bell-trigger>span:first-child{font-size:1.25rem}.unread-count{border-radius:999px;background:#a22e34;color:white;padding:.1rem .4rem;font-size:.72rem}.inbox-panel{position:absolute;right:0;top:calc(100% + .6rem);z-index:80;background:#fff;color:#18324b;border:1px solid #d5dfed;box-shadow:0 12px 44px #10294226;border-radius:14px;width:min(440px,calc(100vw - 32px));max-height:min(75vh,720px);overflow:auto;padding:1.1rem}.inbox-panel header{display:flex;justify-content:space-between;align-items:center;gap:.75rem}.inbox-panel h2{font-size:1.1rem;margin:0}.inbox-panel h3{font-size:.9rem;margin:1.2rem 0 .5rem}.inbox-hint,.inbox-empty{font-size:.8rem;color:#5c7087;line-height:1.5}.inbox-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}.inbox-actions .btn,.inbox-panel header .btn{font-size:.74rem;padding:.35rem .55rem}.inbox-items{padding:0;list-style:none;margin:.6rem 0 0}.inbox-items li{border:1px solid #dce4ee;border-radius:9px;padding:.7rem;margin:.6rem 0}.inbox-items li.unread{background:#f0f6ff;border-left:3px solid #2466ad}.item-heading{display:flex;gap:.5rem;align-items:flex-start;font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}.unread-dot{background:#2466ad;border-radius:50%;width:8px;height:8px;flex-shrink:0;margin-top:.35rem}.inbox-items p{font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:.6rem 0;line-height:1.5}.inbox-items time,.inbox-panel small{font-size:.72rem;color:#5c7087}.internal-label{display:block;margin-top:.3rem}.pending-case{display:flex;flex-direction:column;text-align:left;gap:.3rem;width:100%;border:1px solid #c8dcee;background:#f4f9fd;border-radius:9px;padding:.7rem;cursor:pointer;color:inherit;margin:.4rem 0;font:inherit;font-size:.82rem}.pending-case span{font-size:.75rem;color:#536c80}.pending-case strong{overflow-wrap:anywhere}
 `]})
 export class NotificationBellComponent implements OnChanges,OnDestroy {

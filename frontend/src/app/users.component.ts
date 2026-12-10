@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
@@ -6,7 +6,8 @@ import { Institution, Role, User } from './models';
 import { passwordError } from './time';
 interface LoginSettings {maxAttempts:number;lockMinutes:number;revision:number}
 interface ClientLock {userId:number;failedAttempts:number;lockedUntil:string|null}
-@Component({selector:'app-users',standalone:true,imports:[CommonModule,FormsModule],template:`
+@Component({selector:'app-users',standalone:true,imports:[CommonModule,FormsModule],changeDetection: ChangeDetectionStrategy.Eager,
+template:`
 <div class="page-heading"><div><div class="eyebrow">CONTROL DE ACCESO</div><h1>Usuarios</h1><p>Administra cuentas, correos de contacto y permisos por institución.</p></div><button class="btn primary" (click)="create()" [disabled]="busy()">＋ Nuevo usuario</button></div>
 <section class="panel" style="padding:22px;margin-bottom:20px" aria-label="Bloqueo del portal de clientes">
   <h2>Protección del inicio de sesión de clientes</h2>

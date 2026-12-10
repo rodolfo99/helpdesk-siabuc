@@ -1,10 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
 import { Institution, User } from './models';
 import { formatTime,toMinutes } from './time';
-@Component({selector:'app-institutions',standalone:true,imports:[CommonModule,FormsModule],template:`
+@Component({selector:'app-institutions',standalone:true,imports:[CommonModule,FormsModule],changeDetection: ChangeDetectionStrategy.Eager,
+template:`
 <div class="page-heading"><div><div class="eyebrow">DIRECTORIO</div><h1>Instituciones</h1><p>Configura sus datos y presupuestos independientes de atención.</p></div><button class="btn primary" (click)="create()" [disabled]="busy()">＋ Nueva institución</button></div>
 @if(error()){<div class="notice error" role="alert">{{error()}}</div>}@if(success()){<div class="notice success" role="status">{{success()}}</div>}
 @if(editing()){

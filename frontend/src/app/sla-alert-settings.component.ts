@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
 interface SlaAlertSettings {enabled:boolean;leadMinutes:number;}
@@ -7,7 +7,8 @@ interface SlaAlertSettings {enabled:boolean;leadMinutes:number;}
 <div class="settings-body">@if(error()){<div class="notice error" role="alert">{{error()}}</div>}@if(success()){<div class="notice success" role="status">{{success()}}</div>}
 <form (ngSubmit)="save()" #form="ngForm"><label class="check"><input type="checkbox" name="slaAlertsEnabled" [(ngModel)]="enabled" [disabled]="busy()||!isAdmin()"> Activar avisos de vencimiento en la campana</label><label>Anticipación en minutos naturales<input type="number" name="slaAlertLead" [(ngModel)]="leadMinutes" min="1" max="43200" step="1" required [disabled]="busy()||!isAdmin()"></label><p class="muted">Se revisan cada minuto los casos abiertos de instituciones activas. Cada objetivo y fecha de vencimiento genera un aviso por destinatario, incluso si ya venció. Los plazos se calculan con el horario laboral de la ficha del caso; esta anticipación se cuenta en tiempo natural.</p><p class="muted">Administración recibe los avisos de todos los casos. Los técnicos reciben los de sus casos y los que todavía no tienen responsable. Leer un aviso no lo vuelve a generar; consulta el caso para comprobar su estado actual.</p>@if(isAdmin()){<div class="form-actions"><button class="btn primary" [disabled]="busy()||form.invalid">Guardar avisos</button><button type="button" class="btn secondary" (click)="scan()" [disabled]="busy()">Revisar plazos ahora</button></div>}</form>
 </div></section>
-`,styles:[`.settings-body{padding:0 24px 24px}.check{display:flex;flex-direction:row;align-items:center;gap:10px;margin-bottom:20px}.settings-body input[type=number]{max-width:280px}.muted{line-height:1.65}`]})
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`.settings-body{padding:0 24px 24px}.check{display:flex;flex-direction:row;align-items:center;gap:10px;margin-bottom:20px}.settings-body input[type=number]{max-width:280px}.muted{line-height:1.65}`]})
 export class SlaAlertSettingsComponent extends PageState implements OnInit {
  readonly api=inject(ApiService);enabled=true;leadMinutes=60;
  isAdmin(){return this.api.user()?.role==='ADMIN';}

@@ -1,4 +1,4 @@
-import {Component,OnInit,inject,signal} from '@angular/core';
+import {Component, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ApiService,PageState} from './api.service';
@@ -15,7 +15,8 @@ export interface SupportQuote {
 }
 export interface QuoteDetail {quote:SupportQuote;packageSnapshot:PackageVersion|null;packageOverrideReason:string|null;history:{id:number;quoteId:number;action:string;description:string;createdBy:string;createdAt:string}[];}
 export function quoteToday(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(v=>v.type===k)?.value).join('-');}
-@Component({selector:'app-quotes',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./quotes.component.html',styles:[`
+@Component({selector:'app-quotes',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./quotes.component.html',changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`
 .quote-detail{padding:24px;margin-bottom:22px}.quote-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quote-meta p{font-size:12px}.quote-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.quote-history{padding:0 24px 24px;list-style:none}.quote-history li{padding:16px 0;border-bottom:1px solid var(--line)}.quote-history p,.quote-evidence{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7}.quote-history small{color:var(--muted)}.quote-action-form{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.quote-input{padding:0 24px 24px}.quote-input fieldset{border:0;padding:0;min-width:0}.quote-link{background:none;border:0;text-align:left;padding:0;color:#14786d;font-weight:700}.quote-tags{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:650px){.quote-meta{grid-template-columns:1fr}}
 `]})
 export class QuotesComponent extends PageState implements OnInit {
