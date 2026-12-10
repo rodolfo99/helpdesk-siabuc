@@ -1,12 +1,13 @@
 import { caseStatusLabel, isActiveCase } from './case-status';
-import { Component, inject, signal, output, input, OnInit } from '@angular/core';
+import { Component, inject, signal, output, input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService, PageState } from './api.service';
 import { Institution, SupportCase } from './models';
 interface UnreadTicket { caseId:number; unreadCount:number; }
 import { formatTime } from './time';
 import { ClientGuideComponent } from './client-guide.component';
-@Component({selector:'app-dashboard',standalone:true,imports:[CommonModule,ClientGuideComponent],template:`
+@Component({selector:'app-dashboard',standalone:true,imports:[CommonModule,ClientGuideComponent],changeDetection: ChangeDetectionStrategy.Eager,
+template:`
 @if(isClient()){<app-client-guide [openRequest]="guideOpenRequest()" (navigateTo)="guideDestination.emit($event)"/>}
 <div class="page-heading"><div><div class="eyebrow">VISTA GENERAL</div><h1>Tu soporte, al día.</h1><p>Consulta las solicitudes y la disponibilidad de atención.</p></div><div class="dashboard-actions"><button class="btn primary" (click)="isClient()?newCase.emit():openCases.emit()">{{isClient()?'Nueva solicitud':'Ver casos'}} <span aria-hidden="true">→</span></button></div></div>
 @if(error()){<div class="notice error" role="alert">{{error()}} <button class="text-button" (click)="load()">Reintentar</button></div>}

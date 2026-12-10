@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState, errorMessage } from './api.service';
 import { KNOWLEDGE_CATEGORIES, KnowledgeCategory, KnowledgeArticle, KnowledgeLink, KnowledgePage, KnowledgeSummary, knowledgeStatusLabel } from './knowledge-models';
@@ -20,7 +20,8 @@ import { KNOWLEDGE_CATEGORIES, KnowledgeCategory, KnowledgeArticle, KnowledgeLin
 </div>}
 }
 </div></section>
-`,styles:[`
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`
 :host{display:block}.case-knowledge-body{padding:0 24px 24px}.linked-list>article{display:flex;align-items:start;gap:20px;justify-content:space-between;padding:18px 0;border-top:1px solid #e2e9ef}.linked-list>article>div{min-width:0}.linked-list h3,.linked-detail h3{font-size:18px;line-height:1.4}.linked-list p,.knowledge-summary{line-height:1.7;color:#587182;white-space:pre-wrap;overflow-wrap:anywhere}.linked-list small,.muted{font-size:12px;color:#6a8190}.knowledge-link,.knowledge-back{padding:0;background:none;border:0;color:#176476;text-align:left;cursor:pointer;font:inherit;overflow-wrap:anywhere}.knowledge-link:hover,.knowledge-back:hover{text-decoration:underline}.knowledge-back{margin:8px 0 20px;font-size:13px}.knowledge-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;padding-top:18px;border-top:1px solid #e2e9ef;font-size:14px}.linked-detail h3{overflow-wrap:anywhere}.link-editor{border-top:1px solid #e2e9ef;margin-top:18px;padding-top:20px}.link-editor>p{font-size:12px;line-height:1.7;color:#617c8d}.solution-search{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.solution-search label{flex:1;min-width:140px}.solution-search label:first-child{flex:2}.solution-options{padding:0;list-style:none}.solution-options li{display:flex;gap:15px;align-items:center;justify-content:space-between;border-top:1px solid #e2e9ef;padding:16px 0}.solution-options li>div{min-width:0;overflow-wrap:anywhere}.solution-options small{display:block;color:#6a8190;margin-top:6px}.badge{margin-right:7px}.btn{flex-shrink:0}@media(max-width:650px){.case-knowledge-body{padding:0 20px 20px}.linked-list>article,.solution-options li{flex-direction:column}.solution-search{display:grid;grid-template-columns:1fr}.solution-options button{align-self:start}}
 `]})
 export class CaseKnowledgeComponent extends PageState implements OnChanges {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, PageState } from './api.service';
 
@@ -94,6 +94,7 @@ interface ResourceForm {
     </section>
   }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles:[`
     .official-resources-panel{padding:22px;margin-bottom:20px}
     .official-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.official-filters label{flex:1;min-width:170px}

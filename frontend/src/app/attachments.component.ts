@@ -1,6 +1,6 @@
 import { CaseStatus, isActiveCase } from './case-status';
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { PageState, errorMessage } from './api.service';
@@ -34,7 +34,8 @@ interface Attachment {
       </form>
     } @else {<p class="muted file-help">El caso está cerrado. Sus archivos siguen disponibles para descargar.</p>}
   </section>
-`,styles:[`
+`,changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`
   .attachments{margin-top:1rem}.attachment-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}.attachment-heading h3{margin:0 0 .5rem}.file-list{list-style:none;padding:0;margin:.5rem 0 1rem}.file-list li{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:.85rem 0;border-bottom:1px solid #e3e8eb}.file-description{min-width:0;overflow-wrap:anywhere}.file-description strong{display:block}.file-description small{display:block;color:#637280;margin-top:.3rem}.file-upload{border-top:1px solid #e3e8eb;padding-top:1rem}.file-help{font-size:.85rem;line-height:1.6;margin:.5rem 0 1rem}.file-upload input{max-width:100%}@media(max-width:600px){.attachment-heading{display:block}.file-list li{align-items:flex-start;flex-wrap:wrap}}
 `]})
 export class AttachmentsComponent extends PageState implements OnChanges {

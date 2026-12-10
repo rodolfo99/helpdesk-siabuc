@@ -3,7 +3,7 @@ import { CASE_STATUSES, CaseStatus, caseStatusLabel, caseStatusTargets, isActive
 import { SavedViewsComponent, CaseViewFilters } from './saved-views.component';
 import { ReplyTemplatePickerComponent } from './reply-template-picker.component';
 import { CaseIncidentsComponent } from './case-incidents.component';
-import { Component, ElementRef, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -18,7 +18,8 @@ interface CaseProfileSummary {caseId:number;category:CaseCategory;priority:CaseP
 interface UnreadTicket {caseId:number;unreadCount:number;}
 export interface CaseOpenRequest {caseId?:number;create?:boolean;sequence:number;}
 
-@Component({selector:'app-cases',standalone:true,imports:[SavedViewsComponent,ReplyTemplatePickerComponent,CaseIncidentsComponent,CommonModule,FormsModule,CaseProfileComponent,AttachmentsComponent,RemoteSessionsComponent,CaseKnowledgeComponent],templateUrl:'./cases.component.html',styles:[`
+@Component({selector:'app-cases',standalone:true,imports:[SavedViewsComponent,ReplyTemplatePickerComponent,CaseIncidentsComponent,CommonModule,FormsModule,CaseProfileComponent,AttachmentsComponent,RemoteSessionsComponent,CaseKnowledgeComponent],templateUrl:'./cases.component.html',changeDetection: ChangeDetectionStrategy.Eager,
+styles:[`
   .history-entry-clickable{cursor:pointer;border-radius:0 8px 8px 0;transition:background .15s}
   .history-entry-clickable:hover{background:#f5f9f8}
   .history-entry-clickable:focus-within{outline:2px solid #6d9b90;outline-offset:3px}
