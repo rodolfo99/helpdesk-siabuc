@@ -1,0 +1,21 @@
+#!/bin/sh
+# The Docker build and Linux CI use the same bounded transport retries.
+set -eu
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+for delay in 15 45 0; do
+    if mvn -B -ntp -U "$@" >"$log" 2>&1; then
+        cat "$log"
+        exit 0
+    else
+        status=$?
+    fi
+    cat "$log" >&2
+    # Do not retry failed tests, compilation errors or permanent resolution errors.
+    if [ "$delay" = 0 ] || ! grep -Ei 'could not transfer artifact|transfer failed for|failed to transfer' "$log" |
+        grep -Eiq 'status code: (408|429|5[0-9]{2})|too many requests|connection reset|timed out|temporary failure'; then
+        exit "$status"
+    fi
+    echo "Maven dependency transfer interrupted. Retrying in ${delay}s." >&2
+    sleep "$delay"
+done

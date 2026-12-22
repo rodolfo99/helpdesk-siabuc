@@ -59,7 +59,7 @@ def package(output: Path, windows: bool = False) -> Path:
                      'backend/src/main/java/mx/siabuc/helpdesk/SmtpSettings.java',
                      'backend/src/main/resources/db/migration/V33__smtp_configuration.sql',
                      'backend/src/main/resources/db/migration/V34__smtp_source_selector.sql'})
-    required.update({'backend/pom.xml', 'backend/Dockerfile', 'db/Dockerfile',
+    required.update({'backend/pom.xml', 'backend/Dockerfile', 'backend/mvn-retry', 'db/Dockerfile',
                      'frontend/Dockerfile', 'frontend/package.json', 'frontend/package-lock.json',
                      'docker-compose.yml', 'docker-compose.dev.yml', '.env.example', '.env.gmail.example',
                      'tests/e2e/support.e2e.mjs', 'scripts/release-1.9.4.py'})

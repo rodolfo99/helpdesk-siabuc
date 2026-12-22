@@ -1,9 +1,9 @@
 FROM maven:3.9-eclipse-temurin-17-alpine AS build
 WORKDIR /build
-COPY pom.xml ./
-RUN mvn -B -ntp dependency:go-offline
+COPY pom.xml mvn-retry ./
+RUN sh mvn-retry dependency:go-offline
 COPY src ./src
-RUN mvn -B -ntp package
+RUN sh mvn-retry package
 
 FROM eclipse-temurin:17-jre-alpine
 RUN apk upgrade --no-cache
