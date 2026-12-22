@@ -1,15 +1,28 @@
 # Pruebas del sistema en navegador
 
+## Soporte con API real
+
+`support.e2e.mjs` requiere una instancia local desechable con una base recién creada, un único administrador inicial `admin`, `MAIL_ENABLED=false` y sin perfil SMTP web. Crea una institución y un usuario, guarda un perfil y cambia su origen. Deja registros de prueba. Nunca lo ejecutes en producción.
+
+En el flujo de verificación, Compose usa un proyecto exclusivo de esa ejecución y publica solo el frontend en loopback. El recorrido usa el navegador y la API real del mismo origen, con cookies y CSRF. Comprueba accesos, permisos, ticket, respuesta, adjunto íntegro, agenda, cambio de contraseña administrativo, caducidad de la sesión anterior y selección SMTP sin envío.
+
+Para repetirlo desde la raíz con la instancia de pruebas ya iniciada, importa en tu terminal la contraseña temporal del administrador como `E2E_ADMIN_PASSWORD`. Ajusta el puerto al de esa instancia.
+
+```bash
+(cd tests/e2e && npm ci && npx playwright install chromium)
+E2E_DISPOSABLE_DATABASE=true E2E_BASE_URL=http://127.0.0.1:14200 node tests/e2e/support.e2e.mjs
+```
+
 ## Regresiones vigentes y evidencia histórica
 
-El workflow [SIABUC 1.9.3 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
+El workflow [SIABUC 1.9.4 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
 
 - `case-workflow-v183.ui.mjs`: cuatro escenarios de estados, filtros/vistas, motivo y reapertura, respuesta del cliente en espera y pantalla móvil de 390 px.
 - `licenses.ui.mjs`: siete escenarios de configuración y revisión de dotaciones, alta/consulta de licencias, ampliaciones, selección de licencia en casos y permisos de navegación, incluida la ausencia de los ocho módulos retirados para los cuatro roles.
 
 Los nombres de los archivos conservan su origen histórico. No requieren una cuenta real ni crean datos en PostgreSQL. La [ejecución final de la PR #21](https://github.com/rodolfo99/helpdesk-siabuc/actions/runs/40712986386), head `2c4ca8e8819d29507e8935d031a7d09acbbc02c4`, aprobó **4 + 6 escenarios**. Consulte [Validación](../../docs/VALIDACION.md) para las pruebas Java con PostgreSQL y los ensayos reales de imágenes; la simulación del navegador no acredita esas capas.
 
-Desde la raíz del proyecto, con Node 24.22.1 (`.nvmrc`):
+Desde la raíz del proyecto, con Node 24.24.0 (`.nvmrc`):
 
 ```bash
 cd frontend

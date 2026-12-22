@@ -1,5 +1,9 @@
 # Validación de SIABUC Helpdesk
 
+## Entrega 1.9.4
+
+Consulta [las pruebas y los límites de 1.9.4](VERSION-1.9.4.md#validación-y-distribución) y [el recorrido de soporte](../tests/e2e/README.md#soporte-con-api-real). Los resultados anteriores se conservan por versión.
+
 ## Entrega 1.9.1
 
 El alcance es el orden de navegación, la versión del paquete, la corrección de la redirección inicial y el parche de Nginx a 1.30.7. Consulte [Versión 1.9.1](VERSION-1.9.1.md#validación) y los checks de su PR para los resultados asociados a esa revisión. La comprobación Nginx exige `Location: /poliza` y sigue el salto a través del puerto publicado. Las suites de interfaz conservan API simulada; las comprobaciones Docker y Java/PostgreSQL son independientes.

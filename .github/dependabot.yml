@@ -7,9 +7,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Angular 22.3 requires TypeScript >=6.0 <6.1. Review this bound with the compiler.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
     groups:
       angular:
-        patterns: ['@angular/*', '@angular-devkit/*', '@schematics/*', 'typescript']
+        patterns: ['@angular/*', '@angular-devkit/*', '@schematics/*']
   - package-ecosystem: maven
     directory: /backend
     schedule:
@@ -19,7 +23,6 @@ updates:
     directories:
       - /frontend
       - /backend
-      - /backup
       - /db
       - /smtp
     schedule:
@@ -28,7 +31,6 @@ updates:
   - package-ecosystem: docker-compose
     directories:
       - /
-      - /backup
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

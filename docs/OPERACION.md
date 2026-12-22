@@ -1,8 +1,8 @@
-# Instalación, compilación y operación · 1.9.3
+# Instalación, compilación y operación · 1.9.4
 
 **Portales de acceso:** clientes en `/poliza`; la cuenta inicial y el personal interno ingresan en `/poliza/admin`, con el usuario y la contraseña configurados en el sistema. La raíz `/` redirige al portal de clientes.
 
-En Linux se usan los scripts Bash `.sh`. En Windows se usan los `.bat` desde CMD o PowerShell con Docker Desktop y contenedores Linux; consulte [WINDOWS.md](WINDOWS.md). El desarrollo nativo se ejecuta en Linux o dentro de WSL2. Utilice JDK 17, Maven 3.9 y Node.js 24.22.1 (ver `.nvmrc`) con su npm; los scripts comprueban Java 17 o posterior y Node 24 o posterior, mientras que las imágenes Docker fijan Java 17 y Node 24.22.1. El despliegue Docker sólo requiere Python 3.10+, el motor Docker y Docker Compose con soporte para `up --wait` en el anfitrión.
+En Linux se usan los scripts Bash `.sh`. En Windows se usan los `.bat` desde CMD o PowerShell con Docker Desktop y contenedores Linux; consulte [WINDOWS.md](WINDOWS.md). El desarrollo nativo se ejecuta en Linux o dentro de WSL2. Utilice JDK 17, Maven 3.9 y Node.js 24.24.0 (ver `.nvmrc`) con su npm; los scripts comprueban Java 17 o posterior y Node 24 desde 24.15 o Node 26 en adelante, mientras que las imágenes Docker fijan Java 17 y Node 24.24.0. El despliegue Docker sólo requiere Python 3.10+, el motor Docker y Docker Compose con soporte para `up --wait` en el anfitrión.
 
 ## Instalación y primer arranque
 
@@ -16,6 +16,8 @@ En Linux se usan los scripts Bash `.sh`. En Windows se usan los `.bat` desde CMD
 Para elegir la contraseña PostgreSQL antes del primer arranque, ejecute `./configurar.sh --password-bd`: solicita la clave con entrada oculta y confirmación y actualiza `DB_PASSWORD` en `.env`. Debe tener al menos 12 caracteres; se admiten letras, números y `. _ / : @ % + = , - !`, sin espacios, comillas, `$` ni `#`. La opción sólo modifica la configuración local; no altera una base existente. En ese caso siga el procedimiento de cambio con `\password` que se indica más adelante.
 
 La cuenta administrativa se inicializa cuando no existe un administrador activo. Durante la operación normal siempre debe conservar al menos uno. No existe un usuario invitado ni una contraseña fija para la instalación. Las contraseñas de demostraciones o pruebas automatizadas no se usan en este flujo.
+
+Desde 1.9.3 no hay migraciones nuevas. Conserva el mismo proyecto, los volúmenes, el archivo `.env` y la clave de cifrado SMTP. Reconstruye las imágenes antes de iniciar 1.9.4. Consulta [la guía de actualización](VERSION-1.9.4.md).
 
 Para actualizar desde 1.9.2 conserva `.env`, el nombre del proyecto y sus volúmenes. Flyway añade V33 y V34 para el perfil SMTP y su selector. Desde 1.9.1 también aplica V32; consulta [Alcance y actualización](ALCANCE-ACTUAL.md).
 
@@ -35,11 +37,11 @@ El origen inicial del correo es `.env`. En **Notificaciones**, guardar un perfil
 ./compilar.sh --docker
 ```
 
-El Dockerfile del servidor utiliza Maven con JDK 17 y ejecuta `mvn package`; empaqueta un JAR que luego corre en una imagen de JRE 17 con usuario sin privilegios. El Dockerfile del cliente utiliza Node 24.22.1, `npm ci` y `npm run build`; copia el resultado a Nginx. PostgreSQL utiliza `db/Dockerfile`, derivado de la imagen oficial 17 Alpine, con `gosu` recompilado con Go corregido y el mismo arranque/volumen. `smtp/Dockerfile` construye el SMTP Postfix desde Alpine 3.24, con configuración propia, sin buzones ni servicio web.
+El Dockerfile del servidor utiliza Maven con JDK 17 y ejecuta `mvn package`; empaqueta un JAR que luego corre en una imagen de JRE 17 con usuario sin privilegios. El Dockerfile del cliente utiliza Node 24.24.0, `npm ci` y `npm run build`; copia el resultado a Nginx. PostgreSQL utiliza `db/Dockerfile`, derivado de la imagen oficial 17 Alpine, con `gosu` recompilado con Go corregido y el mismo arranque/volumen. `smtp/Dockerfile` construye el SMTP Postfix desde Alpine 3.24, con configuración propia, sin buzones ni servicio web.
 
 La primera descarga requiere conexión a Maven Central, npm y al registro de imágenes. La compilación no requiere que haya una base de datos en ejecución. Las pruebas de integración PostgreSQL se ejecutan explícitamente por separado.
 
-El comando anterior compila `backend` y `frontend`, además de `smtp` si está seleccionado. Para preparar también la nueva imagen derivada de PostgreSQL antes de detener una instalación anterior, ejecute `docker compose build --pull db`. `iniciar.sh` construye los servicios que va a arrancar.
+El comando compila `db`, `backend` y `frontend`, además de `smtp` si está seleccionado. Esto permite preparar el cambio de imagen de PostgreSQL antes de detener el servicio anterior. `iniciar.sh` construye los servicios que va a arrancar.
 
 ### Nativa
 
@@ -63,7 +65,7 @@ npm run build
 npm test
 ```
 
-Artefactos: `backend/target/siabuc-helpdesk-1.9.3.jar` y `frontend/dist/helpdesk/browser/`. `npm ci` utiliza el archivo `package-lock.json` entregado. No sustituya `npm ci` por actualizaciones de dependencias durante una instalación reproducible.
+Artefactos: `backend/target/siabuc-helpdesk-1.9.4.jar` y `frontend/dist/helpdesk/browser/`. `npm ci` utiliza el archivo `package-lock.json` entregado. No sustituya `npm ci` por actualizaciones de dependencias durante una instalación reproducible.
 
 `mvn package` compila también las clases de prueba y ejecuta pruebas unitarias si existen. Los archivos `*IT.java` se ejecutan únicamente con el perfil `postgres-it`. Una compilación satisfactoria no significa por sí sola que se ejecutaron esas pruebas de integración.
 
@@ -118,7 +120,7 @@ from scripts.manage import ROOT, config
 env = os.environ.copy()
 env.update(config())
 env.update(DB_HOST="127.0.0.1", SERVER_ADDRESS="127.0.0.1")
-subprocess.run(["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.3.jar")], env=env, check=True)
+subprocess.run(["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.4.jar")], env=env, check=True)
 PY
 ```
 
