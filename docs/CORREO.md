@@ -1,4 +1,4 @@
-# Correo y notificaciones · 1.9.3
+# Correo y notificaciones · 1.9.4
 
 El sistema conserva notificaciones y las envía mediante el SMTP seleccionado. Desde 1.8.2, las instalaciones nuevas tienen `MAIL_ENABLED=false` y Gmail directo preseleccionado, sin secretos ni remitente. `./configurar.sh --gmail-directo` configura la cuenta autorizada sin probar autenticación ni enviar mensajes. Si una instalación anterior conserva `SMTP_HOST=smtp`, los scripts mantienen Postfix opcional; en 1.8.3 comparte la red `default` del proyecto. Ninguna configuración por sí sola acredita entrega externa.
 
@@ -101,7 +101,7 @@ Use una **instalación y base de pruebas separadas**. Mailpit captura mensajes l
 
 Los puertos Mailpit se publican únicamente en `127.0.0.1`, incluso si `BIND_HOST=0.0.0.0`. El volumen `mailpit_data` conserva los mensajes de prueba al detener contenedores. `./detener.sh` detiene también este perfil y conserva los volúmenes. No transporte esos datos de ensayo a producción.
 
-El perfil usa la imagen `axllent/mailpit:v1.27.4`; [Mailpit documenta sus imágenes y puertos](https://mailpit.axllent.org/docs/install/docker/) y que su [SMTP local predeterminado no requiere autenticación ni cifrado](https://mailpit.axllent.org/docs/configuration/smtp/). Este recorrido describe cómo probar; la ejecución realmente realizada consta en [VALIDACION.md](VALIDACION.md).
+El perfil usa la imagen `axllent/mailpit:v1.35.1`; [Mailpit documenta sus imágenes y puertos](https://mailpit.axllent.org/docs/install/docker/) y que su [SMTP local predeterminado no requiere autenticación ni cifrado](https://mailpit.axllent.org/docs/configuration/smtp/). Este recorrido describe cómo probar; la ejecución realmente realizada consta en [VALIDACION.md](VALIDACION.md).
 
 ## Destinatarios y consulta administrativa
 

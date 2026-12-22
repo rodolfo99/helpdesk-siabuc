@@ -562,8 +562,9 @@ def native_requirements() -> None:
         fail("En Windows use compilar.bat e iniciar.bat con Docker Desktop; para desarrollo nativo utilice los scripts .sh dentro de WSL2.")
     require("java", "mvn", "node", "npm")
     version = run(["node", "-p", "process.versions.node"], capture_output=True, text=True).stdout.strip()
-    if int(version.split(".")[0]) < 24:
-        fail("Instale Node.js 24 LTS para compilar este cliente Angular.")
+    major, minor = map(int, version.split(".")[:2])
+    if major < 26 and not (major == 24 and minor >= 15):
+        fail("Angular 22 requiere Node 24.15+ de la rama 24 o Node 26+. Use la versión de .nvmrc.")
     java_version = subprocess.run(["java", "-version"], capture_output=True, text=True)
     match = re.search(r'version "(\d+)', java_version.stderr + java_version.stdout)
     if java_version.returncode != 0 or not match or int(match.group(1)) < 17:
@@ -575,7 +576,7 @@ def build_native() -> None:
     run(["mvn", "-B", "-ntp", "package"], cwd=ROOT / "backend")
     run(["npm", "ci"], cwd=ROOT / "frontend")
     run(["npm", "run", "build"], cwd=ROOT / "frontend")
-    print("Compilación terminada: backend/target/siabuc-helpdesk-1.9.3.jar y frontend/dist/helpdesk/browser/.")
+    print("Compilación terminada: backend/target/siabuc-helpdesk-1.9.4.jar y frontend/dist/helpdesk/browser/.")
 
 
 def wait_http(url: str, process: subprocess.Popen, log_path: Path, timeout: int = 180) -> None:
@@ -634,7 +635,7 @@ def development(values: dict[str, str]) -> None:
     previous_sigterm = signal.signal(signal.SIGTERM, interrupted)
     try:
         commands = [
-            (["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.3.jar")],
+            (["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.4.jar")],
              ROOT / "backend", RUNTIME / "backend.log", f"http://127.0.0.1:{values['SERVER_PORT']}/api/health"),
             (["npm", "start", "--", "--host", "127.0.0.1", "--port", values["FRONTEND_PORT"]],
              ROOT / "frontend", RUNTIME / "frontend.log", f"http://127.0.0.1:{values['FRONTEND_PORT']}/"),
@@ -727,7 +728,7 @@ def main() -> None:
         print("Contenedores detenidos. Se conservaron los volúmenes de PostgreSQL, la cola SMTP y Mailpit si se utilizó.")
     elif args.command == "build":
         docker_ready(values)
-        services = ["backend", "frontend"]
+        services = ["db", "backend", "frontend"]
         if values["SMTP_HOST"] == "smtp":
             services.append("smtp")
         compose(values, "build", *services)

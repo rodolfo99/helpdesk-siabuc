@@ -61,6 +61,28 @@ class OperationalConfigurationTests(unittest.TestCase):
                 return manage.config()
             return manage.set_internal_smtp_configuration(manage.config())
 
+    def test_docker_build_prepares_patched_database_and_optional_mail(self) -> None:
+        for host in ("smtp.gmail.com", "smtp"):
+            with self.subTest(host=host), mock.patch.object(sys, "argv", ["manage.py", "build", "--docker"]), \
+                    mock.patch.object(manage, "docker_ready"), mock.patch.object(manage, "compose") as compose:
+                self.existing(SMTP_HOST=host)
+                manage.main()
+                services = ["db", "backend", "frontend"] + (["smtp"] if host == "smtp" else [])
+                compose.assert_called_once_with(mock.ANY, "build", *services)
+
+    def test_native_build_rejects_node_versions_incompatible_with_angular(self) -> None:
+        for version, valid in (("24.14.0", False), ("24.15.0", True), ("25.1.0", False), ("26.0.0", True)):
+            with self.subTest(version=version), mock.patch.object(manage, "IS_WINDOWS", False), \
+                    mock.patch.object(manage, "require"), mock.patch.object(manage, "run") as run, \
+                    mock.patch.object(manage.subprocess, "run") as java:
+                run.return_value.stdout = version
+                java.return_value = mock.Mock(returncode=0, stderr='openjdk version "17.0.1"', stdout="")
+                if valid:
+                    manage.native_requirements()
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "Node"):
+                        manage.native_requirements()
+
     def test_new_installation_defaults_to_disabled_direct_gmail_with_private_env(self) -> None:
         values = manage.config(create=True)
         self.assertEqual(values["MAIL_ENABLED"], "false")

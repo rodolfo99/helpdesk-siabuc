@@ -1,6 +1,6 @@
 # SIABUC Helpdesk
 
-Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. La versión **1.9.3** permite configurar SMTP desde la web y elegir entre el perfil web y `.env`, con SMTP externo o Postfix interno. Consulta [Notas de versión](docs/VERSION-1.9.3.md) y [Configuración SMTP web](docs/SMTP-WEB.md).
+Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. La versión **1.9.4** actualiza Angular, Spring Boot y la imagen de PostgreSQL 17. Conserva la selección de correo entre la web y `.env`. Consulta [Notas de versión](docs/VERSION-1.9.4.md) y [Configuración SMTP web](docs/SMTP-WEB.md).
 
 ## Alcance vigente
 
@@ -30,7 +30,7 @@ Para detener sin borrar datos usa `./detener.sh` o `detener.bat`. Los seis pares
 
 ## Actualización desde una instalación anterior
 
-Conserva `.env`, `COMPOSE_PROJECT_NAME` y los volúmenes. Compila la nueva carpeta, detén la instalación anterior y arranca con los nuevos lanzadores. No ejecutes ambas versiones sobre la misma base. V32 desactiva los procesos retirados y conserva el historial; el arranque retira contenedores huérfanos del mismo proyecto sin borrar volúmenes. Revisa [Alcance y actualización](docs/ALCANCE-ACTUAL.md) antes de operar.
+Conserva `.env`, `COMPOSE_PROJECT_NAME` y los volúmenes. Compila la nueva carpeta, detén la instalación anterior y arranca con los nuevos lanzadores. No ejecutes ambas versiones sobre la misma base. Desde 1.9.3 se conserva el esquema V34 y la clave SMTP. Al actualizar desde versiones antiguas, V32 desactiva los procesos retirados y conserva el historial; el arranque retira contenedores huérfanos del mismo proyecto sin borrar volúmenes. Revisa [Alcance y actualización](docs/ALCANCE-ACTUAL.md) antes de operar.
 
 ## Validación
 
@@ -43,6 +43,6 @@ npm test
 npm run build
 ```
 
-Desde `backend`, `mvn -Ppostgres-it verify` ejecuta pruebas HTTP con sesión/CSRF y PostgreSQL real. Configura una base exclusiva de pruebas mediante `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`. Las pruebas del navegador en `tests/e2e` usan una API simulada y se distinguen de la integración real.
+Desde `backend`, `mvn -Ppostgres-it verify` ejecuta pruebas HTTP con sesión/CSRF y PostgreSQL real. Configura una base exclusiva de pruebas mediante `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`. El [recorrido de soporte](tests/e2e/README.md#soporte-con-api-real) usa Chromium, Angular, Spring y una base vacía desechable. Las regresiones de estados y licencias usan una API simulada.
 
 Los workflows validan Java 17, PostgreSQL 17, interfaz, permisos, migración, lanzadores y empaquetado. Consulta sus resultados en la solicitud de cambios correspondiente. Los [resultados de versiones anteriores](docs/historico/README-1.9.1.md) son evidencia histórica, no validación de esta adaptación.

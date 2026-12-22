@@ -2,6 +2,7 @@
 
 La referencia vigente es [Alcance actual](ALCANCE-ACTUAL.md). Este índice separa las guías de uso de la evidencia histórica.
 
+- [Versión 1.9.4](VERSION-1.9.4.md)
 - [Versión 1.9.3](VERSION-1.9.3.md)
 - [Versión 1.9.2](VERSION-1.9.2.md)
 - [Manual de uso](MANUAL-USUARIO.md)
