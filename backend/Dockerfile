@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-17-alpine AS build
+FROM maven:3.10.2-eclipse-temurin-27-alpine AS build
 WORKDIR /build
 COPY pom.xml mvn-retry ./
 RUN sh mvn-retry dependency:go-offline
