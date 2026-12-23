@@ -1,4 +1,4 @@
-FROM alpine:3.24.3
+FROM alpine:3.25.1
 
 # Alpine supplies Postfix with LMDB maps and Cyrus SASL client mechanisms.
 # Runtime packages are upgraded before scanning the final image.
