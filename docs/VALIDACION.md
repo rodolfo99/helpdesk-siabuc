@@ -1,5 +1,9 @@
 # Validación de SIABUC Helpdesk
 
+## Entrega 1.9.5
+
+Consulta [las comprobaciones de 1.9.5](VERSION-1.9.5.md#validación-y-distribución). Los resultados de 1.9.4 no certifican esta actualización.
+
 ## Entrega 1.9.4
 
 Consulta [las pruebas y los límites de 1.9.4](VERSION-1.9.4.md#validación-y-distribución) y [el recorrido de soporte](../tests/e2e/README.md#soporte-con-api-real). Los resultados anteriores se conservan por versión.

@@ -1,4 +1,4 @@
-name: SIABUC 1.9.4 verify
+name: SIABUC 1.9.5 verify
 on:
   pull_request:
   workflow_dispatch:
@@ -34,9 +34,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: maven
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
       - name: Python operations and SMTP
@@ -87,7 +87,7 @@ jobs:
           npm run build
       - name: Development server and API proxy (stub API)
         run: python3 tests/ops/dev_server_smoke.py
-      - name: Java 17 tests on PostgreSQL 17
+      - name: Java 25 tests on PostgreSQL 17
         working-directory: backend
         run: |
           mvn --version
@@ -105,7 +105,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: SIABUC-Helpdesk-1.9.4-navigation
+          name: SIABUC-Helpdesk-1.9.5-navigation
           path: ${{ runner.temp }}/siabuc-navigation/*.png
           if-no-files-found: ignore
           retention-days: 14
@@ -123,17 +123,22 @@ jobs:
       - name: Confirm version and source package
         run: |
           python3 - <<'PY'
-          import json,pathlib
-          assert pathlib.Path('VERSION').read_text().strip() == '1.9.4'
-          assert json.loads(pathlib.Path('frontend/package.json').read_text())['version']=='1.9.4'
-          assert json.loads(pathlib.Path('frontend/package-lock.json').read_text())['version']=='1.9.4'
-          assert '1.9.4' in pathlib.Path('backend/pom.xml').read_text()
-          assert 'siabuc-helpdesk-1.9.4.jar' in pathlib.Path('backend/Dockerfile').read_text()
+          import json,pathlib,zipfile
+          assert pathlib.Path('VERSION').read_text().strip() == '1.9.5'
+          assert json.loads(pathlib.Path('frontend/package.json').read_text())['version']=='1.9.5'
+          assert json.loads(pathlib.Path('frontend/package-lock.json').read_text())['version']=='1.9.5'
+          assert '1.9.5' in pathlib.Path('backend/pom.xml').read_text()
+          assert 'siabuc-helpdesk-1.9.5.jar' in pathlib.Path('backend/Dockerfile').read_text()
+          with zipfile.ZipFile('backend/target/siabuc-helpdesk-1.9.5.jar') as jar:
+              tomcat = [n for n in jar.namelist() if n.startswith('BOOT-INF/lib/tomcat-embed-core-')]
+              assert len(tomcat) == 1, tomcat
+              version = tomcat[0].removeprefix('BOOT-INF/lib/tomcat-embed-core-').removesuffix('.jar')
+              assert tuple(map(int, version.split('.'))) >= (11, 0, 29), version
           assert not pathlib.Path('.env').exists()
           PY
-          python3 scripts/release-1.9.4.py --package --output release-output
+          python3 scripts/release-1.9.5.py --package --output release-output
       - uses: actions/upload-artifact@v4
         with:
-          name: SIABUC-Helpdesk-1.9.4-source
+          name: SIABUC-Helpdesk-1.9.5-source
           path: release-output/*
           retention-days: 14

@@ -1,6 +1,6 @@
 # SIABUC Helpdesk
 
-Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. La versión **1.9.4** actualiza Angular, Spring Boot y la imagen de PostgreSQL 17. Conserva la selección de correo entre la web y `.env`. Consulta [Notas de versión](docs/VERSION-1.9.4.md) y [Configuración SMTP web](docs/SMTP-WEB.md).
+Centro de soporte SIABUC: Spring Boot, Angular y PostgreSQL. La versión **1.9.5** actualiza Spring Boot/Tomcat, Angular, Java 25 LTS, Node 26 LTS y SMTP; conserva PostgreSQL 17. Conserva la selección de correo entre la web y `.env`. Consulta [Notas de versión](docs/VERSION-1.9.5.md) y [Configuración SMTP web](docs/SMTP-WEB.md).
 
 ## Alcance vigente
 
@@ -45,4 +45,4 @@ npm run build
 
 Desde `backend`, `mvn -Ppostgres-it verify` ejecuta pruebas HTTP con sesión/CSRF y PostgreSQL real. Configura una base exclusiva de pruebas mediante `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`. El [recorrido de soporte](tests/e2e/README.md#soporte-con-api-real) usa Chromium, Angular, Spring y una base vacía desechable. Las regresiones de estados y licencias usan una API simulada.
 
-Los workflows validan Java 17, PostgreSQL 17, interfaz, permisos, migración, lanzadores y empaquetado. Consulta sus resultados en la solicitud de cambios correspondiente. Los [resultados de versiones anteriores](docs/historico/README-1.9.1.md) son evidencia histórica, no validación de esta adaptación.
+Los workflows validan Java 25, PostgreSQL 17, interfaz, permisos, migración, lanzadores y empaquetado. Consulta sus resultados en la solicitud de cambios correspondiente. Los [resultados de versiones anteriores](docs/historico/README-1.9.1.md) son evidencia histórica, no validación de esta adaptación.

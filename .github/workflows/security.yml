@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
       - name: Install the exact lockfile without lifecycle scripts
@@ -105,7 +105,7 @@ jobs:
           docker run --rm --entrypoint sh "$IMAGE" -ec '
             test "$(id -u)" = 10001
             test -s /app/app.jar
-            java -version
+            java -XshowSettings:properties -version 2>&1 | grep -E "java.specification.version = 25$"
             if command -v mvn; then exit 1; fi
           '
       - name: Scan OS and application packages (fail on HIGH or CRITICAL)
