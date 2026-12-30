@@ -15,14 +15,14 @@ E2E_DISPOSABLE_DATABASE=true E2E_BASE_URL=http://127.0.0.1:14200 node tests/e2e/
 
 ## Regresiones vigentes y evidencia histórica
 
-El workflow [SIABUC 1.9.4 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
+El workflow [SIABUC 1.9.5 verify](https://github.com/rodolfo99/helpdesk-siabuc/actions/workflows/verify-release-184.yml) compila Angular y ejecuta dos suites con **API simulada**:
 
 - `case-workflow-v183.ui.mjs`: cuatro escenarios de estados, filtros/vistas, motivo y reapertura, respuesta del cliente en espera y pantalla móvil de 390 px.
 - `licenses.ui.mjs`: siete escenarios de configuración y revisión de dotaciones, alta/consulta de licencias, ampliaciones, selección de licencia en casos y permisos de navegación, incluida la ausencia de los ocho módulos retirados para los cuatro roles.
 
 Los nombres de los archivos conservan su origen histórico. No requieren una cuenta real ni crean datos en PostgreSQL. La [ejecución final de la PR #21](https://github.com/rodolfo99/helpdesk-siabuc/actions/runs/40712986386), head `2c4ca8e8819d29507e8935d031a7d09acbbc02c4`, aprobó **4 + 6 escenarios**. Consulte [Validación](../../docs/VALIDACION.md) para las pruebas Java con PostgreSQL y los ensayos reales de imágenes; la simulación del navegador no acredita esas capas.
 
-Desde la raíz del proyecto, con Node 24.24.0 (`.nvmrc`):
+Desde la raíz del proyecto, con Node 26.15.1 (`.nvmrc`):
 
 ```bash
 cd frontend

@@ -563,12 +563,12 @@ def native_requirements() -> None:
     require("java", "mvn", "node", "npm")
     version = run(["node", "-p", "process.versions.node"], capture_output=True, text=True).stdout.strip()
     major, minor = map(int, version.split(".")[:2])
-    if major < 26 and not (major == 24 and minor >= 15):
-        fail("Angular 22 requiere Node 24.15+ de la rama 24 o Node 26+. Use la versión de .nvmrc.")
+    if major != 26 and not (major == 24 and minor >= 15):
+        fail("Angular 22 requiere Node 24.15+ de la rama 24 o Node de la rama 26. Use la versión de .nvmrc.")
     java_version = subprocess.run(["java", "-version"], capture_output=True, text=True)
     match = re.search(r'version "(\d+)', java_version.stderr + java_version.stdout)
-    if java_version.returncode != 0 or not match or int(match.group(1)) < 17:
-        fail("Instale un JDK Java 17 o posterior y configure JAVA_HOME correctamente.")
+    if java_version.returncode != 0 or not match or int(match.group(1)) < 25:
+        fail("Instale un JDK Java 25 o posterior y configure JAVA_HOME correctamente.")
 
 
 def build_native() -> None:
@@ -576,7 +576,7 @@ def build_native() -> None:
     run(["mvn", "-B", "-ntp", "package"], cwd=ROOT / "backend")
     run(["npm", "ci"], cwd=ROOT / "frontend")
     run(["npm", "run", "build"], cwd=ROOT / "frontend")
-    print("Compilación terminada: backend/target/siabuc-helpdesk-1.9.4.jar y frontend/dist/helpdesk/browser/.")
+    print("Compilación terminada: backend/target/siabuc-helpdesk-1.9.5.jar y frontend/dist/helpdesk/browser/.")
 
 
 def wait_http(url: str, process: subprocess.Popen, log_path: Path, timeout: int = 180) -> None:
@@ -635,7 +635,7 @@ def development(values: dict[str, str]) -> None:
     previous_sigterm = signal.signal(signal.SIGTERM, interrupted)
     try:
         commands = [
-            (["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.4.jar")],
+            (["java", "-jar", str(ROOT / "backend/target/siabuc-helpdesk-1.9.5.jar")],
              ROOT / "backend", RUNTIME / "backend.log", f"http://127.0.0.1:{values['SERVER_PORT']}/api/health"),
             (["npm", "start", "--", "--host", "127.0.0.1", "--port", values["FRONTEND_PORT"]],
              ROOT / "frontend", RUNTIME / "frontend.log", f"http://127.0.0.1:{values['FRONTEND_PORT']}/"),

@@ -71,16 +71,29 @@ class OperationalConfigurationTests(unittest.TestCase):
                 compose.assert_called_once_with(mock.ANY, "build", *services)
 
     def test_native_build_rejects_node_versions_incompatible_with_angular(self) -> None:
-        for version, valid in (("24.14.0", False), ("24.15.0", True), ("25.1.0", False), ("26.0.0", True)):
+        for version, valid in (("24.14.0", False), ("24.15.0", True), ("25.1.0", False), ("26.0.0", True), ("27.0.0", False)):
             with self.subTest(version=version), mock.patch.object(manage, "IS_WINDOWS", False), \
                     mock.patch.object(manage, "require"), mock.patch.object(manage, "run") as run, \
                     mock.patch.object(manage.subprocess, "run") as java:
                 run.return_value.stdout = version
-                java.return_value = mock.Mock(returncode=0, stderr='openjdk version "17.0.1"', stdout="")
+                java.return_value = mock.Mock(returncode=0, stderr='openjdk version "25.0.1"', stdout="")
                 if valid:
                     manage.native_requirements()
                 else:
                     with self.assertRaisesRegex(RuntimeError, "Node"):
+                        manage.native_requirements()
+
+    def test_native_build_requires_java_25(self) -> None:
+        for version, valid in (("17.0.1", False), ("21.0.13", False), ("25.0.1", True)):
+            with self.subTest(version=version), mock.patch.object(manage, "IS_WINDOWS", False), \
+                    mock.patch.object(manage, "require"), mock.patch.object(manage, "run") as run, \
+                    mock.patch.object(manage.subprocess, "run") as java:
+                run.return_value.stdout = "26.15.1"
+                java.return_value = mock.Mock(returncode=0, stderr=f'openjdk version "{version}"', stdout="")
+                if valid:
+                    manage.native_requirements()
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "Java 25"):
                         manage.native_requirements()
 
     def test_new_installation_defaults_to_disabled_direct_gmail_with_private_env(self) -> None:
